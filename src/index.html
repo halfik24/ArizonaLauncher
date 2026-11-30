@@ -8783,6 +8783,17 @@
                                 <span class="lp-check"><i data-lucide="check" stroke-width="3"></i></span>
                             </label>
 
+                            <label class="launch-item">
+                                <input type="checkbox" id="seasonsCheck">
+                                <span class="lp-ico"><i data-lucide="sun"></i></span>
+                                <span class="launch-item-text">
+                                    <span class="lp-nameline">
+                                        <span class="launch-item-name">Сезоны (-seasons)</span>
+                                    </span>
+                                </span>
+                                <span class="lp-check"><i data-lucide="check" stroke-width="3"></i></span>
+                            </label>
+
                             <!-- Пара в 2 колонки: id читает _applyLauncherVersionUI -->
                             <div id="v7_vulkanPair" style="display:none; grid-column:1/-1; grid-template-columns:1fr 1fr; gap:8px;">
                             <label class="launch-item" id="v7_modernScale" style="display:none;">
@@ -10006,6 +10017,7 @@
                                 <label class="ep-toggle"><input type="checkbox" id="ep_allowHdr"><div class="s-toggle"></div><span>HDR</span></label>
                                 <label class="ep-toggle"><input type="checkbox" id="ep_enableGrass"><div class="s-toggle"></div><span>Старая трава</span></label>
                                 <label class="ep-toggle"><input type="checkbox" id="ep_ldo"><div class="s-toggle"></div><span>Предзагрузка ОЗУ</span></label>
+                                <label class="ep-toggle"><input type="checkbox" id="ep_seasons"><div class="s-toggle"></div><span>Сезоны (-seasons)</span></label>
                             </div>
                             <div style="display:flex;gap:10px;margin-top:10px;align-items:center;">
                                 <div style="display:flex;align-items:center;gap:6px;">
@@ -18386,6 +18398,7 @@
                 document.getElementById('allowHdrCheck').checked     = !!params.allow_hdr;
                 document.getElementById('enableGrassCheck').checked  = !!params.enable_grass;
                 document.getElementById('ldoCheck').checked          = !!params.ldo;
+                document.getElementById('seasonsCheck').checked      = !!params.seasons;
                 document.getElementById('memoryInput').value         = params.memory || 4096;
                 memSync();
                 setCdnBtns(params.cdn || '0,0,0');
@@ -18500,6 +18513,7 @@
                 allow_hdr:       document.getElementById('allowHdrCheck').checked,
                 enable_grass:    document.getElementById('enableGrassCheck').checked,
                 ldo:             document.getElementById('ldoCheck').checked,
+                seasons:         document.getElementById('seasonsCheck').checked,
                 memory:          parseInt(document.getElementById('memoryInput').value) || 4096,
                 cdn:             getCdnValue(),
                 // v7/v8
@@ -19100,6 +19114,7 @@
                 document.getElementById('ep_allowHdr').checked    = !!lp.allow_hdr;
                 document.getElementById('ep_enableGrass').checked = !!lp.enable_grass;
                 document.getElementById('ep_ldo').checked         = !!lp.ldo;
+                document.getElementById('ep_seasons').checked     = !!lp.seasons;
                 document.getElementById('ep_memory').value        = String(Math.min(4096, parseInt(lp.memory, 10) || 4096));
                 epMemSync();
 
@@ -19218,6 +19233,7 @@
                     allow_hdr:       document.getElementById('ep_allowHdr').checked,
                     enable_grass:    document.getElementById('ep_enableGrass').checked,
                     ldo:             document.getElementById('ep_ldo').checked,
+                    seasons:         document.getElementById('ep_seasons').checked,
                     memory:          parseInt(document.getElementById('ep_memory').value) || 4096,
                     cdn:             cdnStr,
                 });

@@ -13,6 +13,8 @@ pub struct LaunchParams {
     pub allow_hdr: bool,
     pub enable_grass: bool,
     pub ldo: bool,
+    /// Сезоны в игровом мире: передаётся как `-seasons` (флаг был удалён в V1.8.0).
+    pub seasons: bool,
     pub auth_cef_enable: bool,
     pub window_mode: bool,
     pub cdn: String,
@@ -36,6 +38,7 @@ impl Default for LaunchParams {
             allow_hdr: false,
             enable_grass: false,
             ldo: false,
+            seasons: false,
             auth_cef_enable: false,
             window_mode: true,
             cdn: "1,1,1".to_string(),

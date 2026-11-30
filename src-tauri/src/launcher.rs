@@ -745,13 +745,14 @@ fn build_launch_args(
     cmd.push("-arizona".to_string());
 
     // Общие флаги для всех версий (v6/v7/v8)
-    let common_flags: [(&bool, &str); 8] = [
+    let common_flags: [(&bool, &str); 9] = [
         (&params.widescreen, "-widescreen"),
         (&params.texture_mode, "-t"),
         (&params.color_depth_16, "-16bpp"),
         (&params.allow_hdr, "-allow_hdr"),
         (&params.enable_grass, "-enable_grass"),
         (&params.ldo, "-ldo"),
+        (&params.seasons, "-seasons"),
         (&params.auth_cef_enable, "-auth_cef_enable"),
         (&params.autologin, "-x"),
     ];
