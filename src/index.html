@@ -4868,6 +4868,12 @@
 
         /* ---- MODS MODAL (fullscreen) ---- */
         .mods-modal {
+            --mods-gutter: clamp(14px, 4vw, 36px);
+            --mods-line: rgba(215, 227, 247, 0.14);
+            --mods-muted: #b6c1d1;
+            --mods-card: rgba(28, 36, 50, 0.86);
+            --mods-card-hover: rgba(39, 49, 66, 0.96);
+            --mods-focus: #afccf6;
             display: none;
             position: fixed;
             inset: 0;
@@ -4892,8 +4898,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 22px 32px 18px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            padding: 18px var(--mods-gutter) 14px;
             flex-shrink: 0;
         }
 
@@ -4901,52 +4906,36 @@
             font-family: 'Montserrat Alternates', sans-serif;
             font-size: 22px;
             color: var(--text-color);
-            letter-spacing: 0.5px;
-        }
-
-        /* Главные вкладки — тот же сегментированный контроль, что и подвкладки
-           (.ml-sub-tab группа), только крупнее: контейнер-«рельс» + пилюли. */
-        .mods-modal-tabs {
             display: flex;
-            align-self: flex-start;
-            gap: 4px;
-            margin: 18px 32px 0;
-            padding: 4px;
-            background: rgba(255,255,255,0.045);
-            border: 1px solid rgba(255,255,255,0.07);
-            border-radius: 12px;
-            flex-shrink: 0;
-            position: relative;
+            align-items: center;
+            gap: 10px;
+            font-weight: 650;
         }
 
-        /* Ездящий индикатор: одна пилюля, которая плавно переезжает
-           между кнопками вкладок вместо мгновенного появления фона */
-        .mods-tab-indicator {
-            position: absolute;
-            top: 4px;
-            left: 0;
-            height: calc(100% - 8px);
-            border-radius: 9px;
-            background: rgba(255,255,255,0.1);
-            box-shadow: 0 1px 6px rgba(0,0,0,0.25);
-            pointer-events: none;
-            z-index: 0;
-            transition: transform 0.32s cubic-bezier(0.22, 0.61, 0.36, 1),
-                        width   0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
+        .mods-modal-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 6px;
+            padding: 0 var(--mods-gutter);
+            border-bottom: 1px solid var(--mods-line);
+            flex-shrink: 0;
         }
 
         .mods-tab {
             font-family: 'Montserrat Alternates', sans-serif;
             font-size: 13px;
-            padding: 8px 18px;
-            border-radius: 9px;
+            padding: 10px 6px;
+            min-height: 42px;
+            border-radius: 8px 8px 0 0;
             border: none;
+            border-bottom: 2px solid transparent;
             background: transparent;
-            color: rgba(255,255,255,0.55);
+            color: var(--mods-muted);
             cursor: pointer;
             transition: background 0.2s, color 0.2s, box-shadow 0.2s;
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 7px;
             position: relative;
             z-index: 1;
@@ -4959,15 +4948,17 @@
         }
 
         .mods-tab.active {
-            background: transparent;
+            background: rgba(173, 203, 247, 0.09);
+            border-bottom-color: var(--mods-focus);
             color: #fff;
         }
         .mods-tab.active svg { opacity: 1; }
 
         .mods-tab-content {
             display: none;
-            padding: 24px 32px;
+            padding: 16px var(--mods-gutter) 24px;
             overflow-y: auto;
+            min-height: 0;
             flex: 1;
             flex-direction: column;
             gap: 14px;
@@ -4977,16 +4968,23 @@
             display: flex;
         }
 
+        @media (max-width: 520px) {
+            .mods-modal-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .mods-tab { min-height: 34px; padding-block: 6px; font-size: 12px; }
+        }
+
         .mods-tab-content::-webkit-scrollbar { width: 5px; }
         .mods-tab-content::-webkit-scrollbar-track { background: transparent; }
         .mods-tab-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
 
         /* Сетка карточек модов */
-        .mods-grid {
+        .mods-grid, .ml-catalog-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 14px;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 238px), 1fr));
+            grid-auto-rows: max-content;
+            gap: 10px;
         }
+        .mods-grid > .mods-empty, .ml-catalog-grid > .mods-empty { grid-column: 1 / -1; }
 
         /* Единый «материал» карточек меню «Моды»: одинаковые фон/бордер/радиус
            у сеточных (.mods-card, .ml-catalog-card) и строчных
@@ -5276,8 +5274,7 @@
             color: white;
         }
 
-        /* Ездящий индикатор подвкладок — та же идея, что у .mods-tab-indicator:
-           одна пилюля плавно переезжает между кнопками группы */
+        /* Индикатор активной подвкладки */
         .ml-sub-tab-indicator {
             position: absolute;
             top: 3px;
@@ -5777,15 +5774,32 @@
             flex-shrink: 0;
         }
 
-        .ml-sub-toolbar {
+        .mods-toolbar {
             display: flex;
             align-items: center;
             flex-wrap: wrap;
             gap: 8px;
             justify-content: space-between;
             flex-shrink: 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--mods-line);
         }
-        #moonloaderStatus:empty { display: none; }
+        .mods-toolbar-copy { flex: 1 1 220px; color: var(--mods-muted); font-size: 12px; line-height: 1.5; }
+        .mods-toolbar-actions, .mods-sub-tabs { display: flex; align-items: center; gap: 6px; }
+        .mods-sub-tabs {
+            gap: 4px;
+            padding: 3px;
+            max-width: 100%;
+            border: 1px solid var(--mods-line);
+            border-radius: 8px;
+            background: rgba(14, 20, 31, 0.62);
+        }
+        .mods-sub-tabs .ml-sub-tab { padding-inline: clamp(5px, 1.4vw, 11px); }
+        .mods-toolbar .mods-action-btn { width: auto; height: 32px; padding: 0 11px; }
+        .mods-status { color: var(--mods-muted); font-size: 11px; line-height: 1.4; }
+        .mods-status:empty, .mods-filters:empty { display: none; }
+        .mods-filters { display: flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
+        #patchPresetsContainer { display: flex; flex-direction: column; gap: 12px; }
         #mlPaneInstalled { display: flex; flex-direction: column; gap: 10px; }
         #mlInventoryEmpty[hidden] { display: none; }
         .ml-inventory-grid {
@@ -5802,6 +5816,87 @@
         .ml-installed-actions :focus-visible {
             outline: 2px solid #a6cfff;
             outline-offset: 2px;
+        }
+
+        .mods-modal :is(.mods-card, .ml-catalog-card, .mods-item, .lib-card, .ml-installed-card) {
+            min-width: 0;
+            background: var(--mods-card);
+            border-color: var(--mods-line);
+            box-shadow: none;
+            transform: none;
+            transition: background-color 0.16s, border-color 0.16s;
+        }
+        .mods-modal :is(.mods-card, .ml-catalog-card, .mods-item, .lib-card, .ml-installed-card):hover {
+            background: var(--mods-card-hover);
+            border-color: rgba(173, 203, 247, 0.33);
+        }
+        .mods-modal :is(.mods-card-desc, .mods-card-author, .ml-card-meta, .ml-card-desc,
+                       .lib-card-desc, .lib-card-meta, .mods-item-sub, .ml-installed-meta) {
+            color: var(--mods-muted);
+            line-height: 1.5;
+        }
+        .mods-modal :is(.mods-card-name, .ml-card-title, .lib-card-name, .mods-item-name, .ml-installed-name) {
+            font-weight: 650;
+        }
+        .mods-modal .ml-card-preview {
+            height: auto;
+            aspect-ratio: 2 / 1;
+            max-height: 150px;
+            border-bottom: 1px solid var(--mods-line);
+            background-color: #1b2535;
+        }
+        .mods-modal .ml-card-status-badge {
+            text-transform: none;
+            letter-spacing: 0;
+            font-size: 10px;
+        }
+        .mods-modal .ml-card-status-badge.update {
+            background: #e6ba71;
+            color: #281b0b;
+        }
+        .mods-modal :is(.ml-card-footer, .mods-card-footer) { margin-top: auto; }
+        .mods-modal .mods-card-footer { flex-wrap: wrap; gap: 8px; }
+        .mods-modal .mods-card-tag { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+        .mods-modal .ml-card-install-btn.danger {
+            background: rgba(231, 110, 117, 0.15);
+            border-color: rgba(231, 110, 117, 0.42);
+            color: #ffc2c5;
+        }
+        .mods-modal .ml-card-install-btn.danger:hover:not(:disabled) {
+            background: rgba(231, 110, 117, 0.26);
+        }
+        .mods-modal .ml-search-input {
+            min-height: 34px;
+            background: rgba(14, 20, 31, 0.72);
+            border-color: var(--mods-line);
+        }
+        .mods-modal .lib-grid { gap: 8px; }
+        .mods-modal .lib-card { padding: 11px 12px; }
+        .mods-modal .mods-empty { color: var(--mods-muted); }
+        .mods-modal :is(button, input, [tabindex]):focus-visible,
+        .script-detail-overlay :is(button, a):focus-visible {
+            outline: 2px solid #afccf6;
+            outline-offset: -2px;
+        }
+        .mods-group-title {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin: 8px 0 2px;
+            color: var(--mods-muted);
+            font-size: 12px;
+            font-weight: 650;
+        }
+        .mods-group-title svg { width: 14px; height: 14px; }
+        .mods-other-card { align-items: flex-start; cursor: pointer; }
+        .mods-other-card .mods-item-name { white-space: normal; overflow-wrap: anywhere; }
+        .mods-other-desc { margin-top: 5px; font-size: 11px; line-height: 1.5; color: var(--mods-muted); }
+        .mods-other-status { margin-top: 5px; color: #8cdeb3; font-size: 11px; }
+        .mods-other-status:empty { display: none; }
+        @media (max-width: 520px) {
+            .mods-other-card { flex-wrap: wrap; }
+            .mods-other-card .mods-item-info { flex-basis: calc(100% - 55px); }
+            .mods-other-card .mods-toolbar-actions { margin-left: auto; }
         }
 
         #mlCatalogSearch:focus {
@@ -6158,14 +6253,13 @@
         }
 
         .sd-panel {
-            width: 92%;
-            max-width: 600px;
+            width: min(94%, 680px);
             max-height: 84vh;
-            background: rgba(12, 14, 22, 0.55);
+            background: rgba(23, 31, 45, 0.97);
             backdrop-filter: blur(30px) saturate(1.35);
             -webkit-backdrop-filter: blur(30px) saturate(1.35);
             border: 1px solid rgba(255,255,255,0.11);
-            border-radius: 18px;
+            border-radius: 14px;
             box-shadow: 0 24px 80px rgba(0,0,0,0.7);
             display: flex;
             flex-direction: column;
@@ -9660,26 +9754,26 @@
             <div class="mods-modal-tabs" role="tablist">
                 <button class="mods-tab active" role="tab" aria-selected="true" onclick="switchModsTab('moonloader')"><i data-lucide="moon"></i> Moonloader</button>
                 <button class="mods-tab" role="tab" aria-selected="false" onclick="switchModsTab('patches')"><i data-lucide="shield"></i> ArizonaPatches</button>
-                <button class="mods-tab" role="tab" aria-selected="false" onclick="switchModsTab('other')"><i data-lucide="package"></i> Другое</button>
+                <button class="mods-tab" role="tab" aria-selected="false" onclick="switchModsTab('other')"><i data-lucide="package"></i> Другие моды</button>
                 <button class="mods-tab" role="tab" aria-selected="false" onclick="switchModsTab('azmod')"><i data-lucide="gamepad-2"></i> Из Аризоны</button>
             </div>
 
             <!-- Moonloader скрипты -->
             <div id="modsTabMoonloader" class="mods-tab-content active">
                 <!-- Подвкладки -->
-                <div class="ml-sub-toolbar">
-                    <div style="display:flex;gap:4px;background:rgba(255,255,255,0.04);border-radius:8px;padding:3px;">
+                <div class="mods-toolbar">
+                    <div class="mods-sub-tabs">
                         <button id="mlSubInstalled" class="ml-sub-tab active" onclick="switchMlSub('installed')"><i data-lucide="clipboard-list"></i> Установленные</button>
                         <button id="mlSubCatalog"   class="ml-sub-tab"        onclick="switchMlSub('catalog')"><i data-lucide="globe"></i> Каталог</button>
                         <button id="mlSubLibraries" class="ml-sub-tab"        onclick="switchMlSub('libraries')"><i data-lucide="package"></i> Библиотеки</button>
                     </div>
-                    <div style="display:flex;gap:6px;">
-                        <button class="mods-action-btn" style="width:auto;padding:0 12px;height:30px;font-size:11px;" onclick="openMoonloaderFolder()"><i data-lucide="folder-open"></i> Папка</button>
-                        <button class="mods-action-btn" style="width:auto;padding:0 12px;height:30px;font-size:11px;" id="mlRefreshBtn" aria-label="Обновить список" title="Обновить список" onclick="refreshMlActive()"><i data-lucide="refresh-cw"></i></button>
+                    <div class="mods-toolbar-actions">
+                        <button class="mods-action-btn" onclick="openMoonloaderFolder()"><i data-lucide="folder-open"></i> Папка</button>
+                        <button class="mods-action-btn" id="mlRefreshBtn" aria-label="Обновить список" title="Обновить список" onclick="refreshMlActive()"><i data-lucide="refresh-cw"></i></button>
                     </div>
                 </div>
 
-                <div id="moonloaderStatus" style="font-family:'Montserrat Alternates';font-size:11px;color:rgba(255,255,255,0.5);min-height:14px;"></div>
+                <div id="moonloaderStatus" class="mods-status" role="status"></div>
 
                 <div id="mlPaneInstalled">
                     <div id="mlInventoryGrid" class="ml-inventory-grid" aria-busy="true">
@@ -9690,7 +9784,7 @@
                     </div>
                 </div>
 
-                <!-- Кат��лог с GitHub -->
+                <!-- Каталог с GitHub -->
                 <div id="mlPaneCatalog" style="display:none;flex-direction:column;gap:6px;">
                     <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
                         <div class="ml-search-wrap">
@@ -9702,7 +9796,7 @@
                             <button class="ml-search-clear" id="mlSearchClear" type="button" aria-label="Очистить" onclick="clearMlSearch()">×</button>
                         </div>
                     </div>
-                    <div id="mlTagFilters" style="display:flex;flex-wrap:wrap;gap:4px;flex-shrink:0;"></div>
+                    <div id="mlTagFilters" class="mods-filters"></div>
                     <div class="mods-empty">Загрузка каталога...</div>
                 </div>
 
@@ -9721,7 +9815,7 @@
                     </div>
 
                     <!-- Переключатель Установленные / Каталог -->
-                    <div style="display:flex;gap:4px;background:rgba(255,255,255,0.04);border-radius:8px;padding:3px;flex-shrink:0;align-self:flex-start;">
+                    <div class="mods-sub-tabs" style="align-self:flex-start;">
                         <button id="libSubInstalled" class="ml-sub-tab active" onclick="switchLibSub('installed')">
                             <i data-lucide="hard-drive"></i> Установленные
                         </button>
@@ -9752,15 +9846,15 @@
             <div id="modsTabPatches" class="mods-tab-content">
                 <!-- Обычный UI пресетов -->
                 <div id="patchPresetsContainer">
-                    <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
-                        <div style="font-family:'Montserrat Alternates';font-size:13px;color:rgba(255,255,255,0.6);">
+                    <div class="mods-toolbar">
+                        <div class="mods-toolbar-copy">
                             Готовые конфиги ArizonaPatches от сообщества
                         </div>
-                        <button class="mods-action-btn" style="width:auto;padding:0 14px;height:32px;font-size:11px;" onclick="loadPatchPresets()">
+                        <button class="mods-action-btn" onclick="loadPatchPresets()">
                             <i data-lucide="refresh-cw"></i> Обновить
                         </button>
                     </div>
-                    <div id="patchPresetsStatus" style="font-family:'Montserrat Alternates';font-size:12px;color:rgba(255,255,255,0.55);min-height:16px;margin-top:14px;margin-bottom:14px;"></div>
+                    <div id="patchPresetsStatus" class="mods-status" role="status"></div>
                     <div id="patchPresetsGrid" class="mods-grid">
                         <!-- Заполняется через JS -->
                     </div>
@@ -9769,15 +9863,15 @@
 
             <!-- Другие моды -->
             <div id="modsTabOther" class="mods-tab-content">
-                <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:12px;">
-                    <div style="font-family:'Montserrat Alternates';font-size:13px;color:rgba(255,255,255,0.6);">
+                <div class="mods-toolbar">
+                    <div class="mods-toolbar-copy">
                         ASI моды, CLEO скрипты и другие файлы
                     </div>
-                    <button class="mods-action-btn" style="width:auto;padding:0 14px;height:32px;font-size:11px;" onclick="loadOthersCatalog()">
+                    <button class="mods-action-btn" onclick="loadOthersCatalog()">
                         <i data-lucide="refresh-cw"></i> Обновить
                     </button>
                 </div>
-                <div id="othersStatus" style="font-family:'Montserrat Alternates';font-size:12px;color:rgba(255,255,255,0.55);min-height:16px;"></div>
+                <div id="othersStatus" class="mods-status" role="status"></div>
                 <div id="othersGrid" style="display:flex;flex-direction:column;gap:6px;">
                     <div class="mods-empty">Загрузка...</div>
                 </div>
@@ -9785,17 +9879,17 @@
 
             <!-- Моды из лаунчера Аризоны -->
             <div id="modsTabAzmod" class="mods-tab-content">
-                <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:12px;">
-                    <div style="font-family:'Montserrat Alternates';font-size:13px;color:rgba(255,255,255,0.6);">
-                        Каталог из лаунчера Аризоны: скрипты и графика, ставятся в папку игры
+                <div class="mods-toolbar">
+                    <div class="mods-toolbar-copy">
+                        Скрипты и графика из лаунчера Аризоны
                     </div>
-                    <button class="mods-action-btn" style="width:auto;padding:0 14px;height:32px;font-size:11px;" onclick="loadArizonaMods(true)">
+                    <button class="mods-action-btn" onclick="loadArizonaMods(true)">
                         <i data-lucide="refresh-cw"></i> Обновить
                     </button>
                 </div>
-                <div id="azmodFilters" style="display:flex;gap:6px;margin:8px 0;flex-wrap:wrap;flex-shrink:0;"></div>
-                <div id="azmodStatus" style="font-family:'Montserrat Alternates';font-size:12px;color:rgba(255,255,255,0.55);min-height:16px;flex-shrink:0;"></div>
-                <div id="azmodGrid" class="ml-catalog-grid" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));grid-auto-rows:max-content;gap:14px;">
+                <div id="azmodFilters" class="mods-filters"></div>
+                <div id="azmodStatus" class="mods-status" role="status"></div>
+                <div id="azmodGrid" class="ml-catalog-grid">
                     <div class="mods-empty">Загрузка...</div>
                 </div>
             </div>
@@ -12484,7 +12578,6 @@
             document.body.classList.add('tb-shifted');
             if (typeof lucide !== 'undefined') refreshLucideIcons();
             // пилюли сразу на месте (после lucide — чтобы ширины кнопок были финальные)
-            _modsMoveIndicator(true);
             _moveAllSubIndicators(true);
             if (document.getElementById('modsTabPatches').classList.contains('active')) {
                 loadPatchPresets();
@@ -12540,28 +12633,9 @@
             );
         }
 
-        // Позиционирует пилюлю-индикатор под активной кнопкой вкладки.
-        // instant=true — без анимации (первое открытие модалки, ресайз, шрифты).
-        function _modsMoveIndicator(instant) {
-            const rail = document.querySelector('.mods-modal-tabs');
-            if (!rail) return;
-            let ind = rail.querySelector('.mods-tab-indicator');
-            if (!ind) {
-                ind = document.createElement('span');
-                ind.className = 'mods-tab-indicator';
-                ind.setAttribute('aria-hidden', 'true');
-                rail.appendChild(ind);
-            }
-            const btn = rail.querySelector('.mods-tab.active');
-            if (!btn || !btn.offsetWidth) return; // модалка скрыта — не измеряем
-            if (instant) ind.style.transition = 'none';
-            ind.style.width = btn.offsetWidth + 'px';
-            ind.style.transform = 'translateX(' + btn.offsetLeft + 'px)';
-            if (instant) { void ind.offsetWidth; ind.style.transition = ''; }
-        }
-        window.addEventListener('resize', () => { _modsMoveIndicator(true); _moveAllSubIndicators(true); });
+        window.addEventListener('resize', () => _moveAllSubIndicators(true));
         if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(() => { _modsMoveIndicator(true); _moveAllSubIndicators(true); });
+            document.fonts.ready.then(() => _moveAllSubIndicators(true));
         }
 
         function switchModsTab(tab) {
@@ -12575,7 +12649,6 @@
                 t.classList.toggle('active', on);
                 t.setAttribute('aria-selected', on ? 'true' : 'false');
             });
-            _modsMoveIndicator();
 
             const newPanel = document.getElementById(targetId);
             const activePanel = document.querySelector('.mods-tab-content.active');
@@ -12763,10 +12836,13 @@
                 return;
             }
             const badge = card.querySelector('.ml-card-status-badge');
-            if (badge) badge.textContent = 'УСТАНОВЛЕНО';
+            if (badge) {
+                badge.className = 'ml-card-status-badge installed';
+                badge.textContent = 'Установлено';
+            }
             const btn = card.querySelector('.ml-card-install-btn');
             if (btn) {
-                btn.className = 'ml-card-install-btn done';
+                btn.className = 'ml-card-install-btn danger';
                 btn.disabled = false;
                 btn.innerHTML = '<i data-lucide="trash-2"></i> Удалить';
                 btn.onclick = (e) => { e.stopPropagation(); _azUninstallCard(modId, btn); };
@@ -12779,9 +12855,11 @@
             const st = _azModState(m);
             const isMoonSelf = String(m.id) === '1';
             const needsMoon = (m.dependencyModsIds || []).includes(1) && !_azMoon.installed;
-            const cover = m.image
-                ? `<div class="ml-card-preview"><img data-az-src="${escapeHtml(m.image)}" alt=""><span class="ml-card-status-badge ${st === 'available' ? 'available' : 'installed'}">${st === 'update' ? 'ЕСТЬ ОБНОВЛЕНИЕ' : st === 'installed' ? 'УСТАНОВЛЕНО' : 'ДОСТУПНО'}</span></div>`
-                : `<div class="ml-card-preview"><span class="ml-card-status-badge ${st === 'available' ? 'available' : 'installed'}">${st === 'update' ? 'ЕСТЬ ОБНОВЛЕНИЕ' : st === 'installed' ? 'УСТАНОВЛЕНО' : 'ДОСТУПНО'}</span></div>`;
+            const statusLabel = { update: 'Есть обновление', installed: 'Установлено', available: 'Доступно' }[st];
+            const cover = `<div class="ml-card-preview">
+                ${m.image ? `<img data-az-src="${escapeHtml(m.image)}" alt="">` : '<i data-lucide="gamepad-2"></i>'}
+                <span class="ml-card-status-badge ${st}">${statusLabel}</span>
+            </div>`;
             const changes = (st === 'update' && m.changes)
                 ? `<details class="az-changes"><summary>Изменения в новой версии</summary><div>${escapeHtml(m.changes)}</div></details>`
                 : '';
@@ -12798,7 +12876,7 @@
             } else if (st === 'update') {
                 btn = `<button class="ml-card-install-btn" onclick="event.stopPropagation(); _azInstallCard(${m.id}, this)"><i data-lucide="refresh-cw"></i> Обновить (v${escapeHtml(String(m.version))})</button>`;
             } else {
-                btn = `<button class="ml-card-install-btn done" onclick="event.stopPropagation(); _azUninstallCard(${m.id}, this)"><i data-lucide="trash-2"></i> Удалить</button>`;
+                btn = `<button class="ml-card-install-btn danger" onclick="event.stopPropagation(); _azUninstallCard(${m.id}, this)"><i data-lucide="trash-2"></i> Удалить</button>`;
             }
             return `<div class="ml-catalog-card az-card" id="azCard_${m.id}" onclick="openAzScriptDetail(${m.id})">
                 ${cover}
@@ -12811,7 +12889,6 @@
                 </div>
                 <div class="ml-card-footer">
                     ${btn}
-                    <span class="ml-card-hint">Из лаунчера Аризоны →</span>
                 </div>
             </div>`;
         }
@@ -13386,7 +13463,6 @@
             const grid = pane.querySelector('.ml-catalog-grid') || (() => {
                 const g = document.createElement('div');
                 g.className = 'ml-catalog-grid';
-                g.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;';
                 pane.appendChild(g);
                 return g;
             })();
@@ -14727,7 +14803,7 @@
             allDests.forEach(dest => {
                 const label = DEST_LABELS[dest] || ('<i data-lucide="folder"></i> ' + escapeHtml(dest));
                 const hdr = document.createElement('div');
-                hdr.style.cssText = 'font-family:"Montserrat Alternates";font-size:11px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.7px;margin-top:10px;padding-bottom:4px;border-bottom:1px solid rgba(255,255,255,0.06);flex-shrink:0;';
+                hdr.className = 'mods-group-title';
                 hdr.innerHTML = label;
                 grid.appendChild(hdr);
                 if (window.lucide) refreshLucideIcons();
@@ -14735,28 +14811,22 @@
                 groups[dest].forEach(({ item, idx }) => {
                     const installed = window._installedOtherFiles.has(_othersInstalledKey(item));
                     const card = document.createElement('div');
-                    card.className = 'mods-item';
-                    card.style.cssText = 'align-items:flex-start;gap:10px;cursor:pointer;';
-                    card.addEventListener('mouseenter', () => card.style.background = 'rgba(255,255,255,0.06)');
-                    card.addEventListener('mouseleave', () => card.style.background = '');
+                    card.className = 'mods-item mods-other-card';
                     card.innerHTML = `
                         <span class="mods-item-icon" style="font-size:20px;margin-top:2px;">${escapeHtml(item.icon) || '<i data-lucide="package"></i>'}</span>
                         <div class="mods-item-info">
                             <div class="mods-item-name">${escapeHtml(item.name)}</div>
                             <div class="mods-item-sub" style="margin-bottom:4px;">от ${escapeHtml(item.author || '?')} · ${escapeHtml(item.tag || '')}</div>
-                            <div style="font-family:'Montserrat Alternates';font-size:11px;color:rgba(255,255,255,0.45);line-height:1.5;">${escapeHtml(item.description || '')}</div>
-                            <div id="otherInstStatus_${idx}" style="font-family:'Montserrat Alternates';font-size:11px;min-height:14px;margin-top:4px;${installed ? 'color:rgba(100,220,140,0.8)' : ''}">
-                                ${installed ? '<i data-lucide="check-circle"></i> Установлено' : ''}
-                            </div>
+                            <div class="mods-other-desc">${escapeHtml(item.description || '')}</div>
+                            <div id="otherInstStatus_${idx}" class="mods-other-status">${installed ? '<i data-lucide="check-circle"></i> Установлено' : ''}</div>
                         </div>
-                        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;margin-top:2px;">
+                        <div class="mods-toolbar-actions">
                             <button class="mods-install-btn ${installed ? 'done' : ''}" id="otherInstBtn_${idx}"
                                     style="${installed ? 'opacity:0.65;cursor:default;' : ''}"
                                     ${installed ? 'disabled' : ''}
                                     onclick="event.stopPropagation(); _quickInstallOther(${idx}, this)">
                                 ${installed ? '<i data-lucide="check-circle"></i> Установлено' : '<i data-lucide="download"></i> Установить'}
                             </button>
-                            <span style="font-family:'Montserrat Alternates';font-size:10px;color:rgba(255,255,255,0.25);">Нажми для подробностей</span>
                         </div>
                     `;
                     card.addEventListener('click', () => openScriptDetail(idx, 'other'));
