@@ -2908,6 +2908,55 @@ pub async fn fetch_image_as_base64(url: String) -> Result<serde_json::Value, Str
     Ok(serde_json::json!({"success": true, "data_url": format!("data:{};base64,{}", mime, b64)}))
 }
 
+/// Компактное изображение для карточек каталога. Оригинал остаётся доступен галерее.
+#[tauri::command]
+pub async fn fetch_catalog_thumbnail(url: String) -> Result<serde_json::Value, String> {
+    let response = fetch_image_as_base64(url).await?;
+    let Some(data_url) = response.get("data_url").and_then(|v| v.as_str()) else { return Ok(response) };
+    let Some((_, encoded)) = data_url.split_once(',') else { return Ok(serde_json::json!({"success": false})) };
+    use base64::Engine;
+    let bytes = match base64::engine::general_purpose::STANDARD.decode(encoded) {
+        Ok(bytes) => bytes,
+        Err(_) => return Ok(serde_json::json!({"success": false})),
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        let image = image::load_from_memory(&bytes).map_err(|e| e.to_string())?.thumbnail(600, 600);
+        let mut output = std::io::Cursor::new(Vec::new());
+        image.write_to(&mut output, image::ImageFormat::WebP).map_err(|e| e.to_string())?;
+        let encoded = base64::engine::general_purpose::STANDARD.encode(output.into_inner());
+        Ok(serde_json::json!({"success": true, "data_url": format!("data:image/webp;base64,{}", encoded)}))
+    }).await.map_err(|e| e.to_string())?
+}
+
+/// Имена семейств шрифтов, установленных для системы и текущего пользователя.
+#[tauri::command]
+pub fn get_system_fonts() -> Result<serde_json::Value, String> {
+    let mut fonts = std::collections::BTreeSet::new();
+    #[cfg(windows)]
+    {
+        use winreg::{enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE}, RegKey};
+        for hive in [HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER] {
+            if let Ok(key) = RegKey::predef(hive).open_subkey(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts") {
+                for (name, _) in key.enum_values().flatten() {
+                    let name = name.split(" (TrueType)").next().unwrap_or(&name)
+                        .split(" (OpenType)").next().unwrap_or(&name).trim();
+                    // Registry entries can contain multiple font families for a collection.
+                    for family in name.split(" & ") {
+                        let mut family = family.trim();
+                        for suffix in [" Полужирный Курсив", " Полужирный", " Курсив", " Обычный", " Bold Italic", " Bold Oblique", " SemiBold Italic", " Bold", " Italic", " Oblique", " Regular"] {
+                            if let Some(base) = family.strip_suffix(suffix) { family = base.trim(); break; }
+                        }
+                        if !family.is_empty() && family.len() <= 80 && !family.starts_with('@') {
+                            fonts.insert(family.to_string());
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Ok(serde_json::json!({"success": true, "fonts": fonts}))
+}
+
 // ==================== Debug ====================
 
 /// Название ОС для отладочной вкладки: как Python `platform.system()` —

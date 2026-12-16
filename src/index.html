@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <script src="version.js"></script>
-    <script src="tauri-bridge.js"></script>
+    <script src="tauri-bridge.js?v=preview3"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Arizona RP Launcher</title>
     <script>
@@ -2295,7 +2295,7 @@
            модалки, под потоковым содержимым), вне потока, кликов не ловит.
            Модалка fullscreen — сдвиг не нужен, выравнивание тривиально. */
         #modsBaked {
-            display: none;
+            display: block;
             position: absolute;
             left: 0;
             top: 0;
@@ -3982,7 +3982,7 @@
             border-radius: 11px;
             background: rgba(var(--accent-rgb), 0.12);
             border: 1px solid rgba(var(--accent-rgb), 0.22);
-            color: rgba(160, 205, 255, 0.95);
+            color: rgb(var(--vignette-light, 205, 205, 205));
             transition: background 0.18s, border-color 0.18s, box-shadow 0.18s;
         }
 
@@ -4583,6 +4583,66 @@
             gap: 14px;
             flex-shrink: 0;
         }
+        /* Независимые колонки убирают пустоту под короткими карточками. */
+        #launcherTab .lt-window-grid {
+            display: block;
+            columns: 2;
+            column-gap: 14px;
+        }
+        #launcherTab .lt-window-grid > .s-section {
+            display: inline-block;
+            width: 100%;
+            break-inside: avoid;
+            margin-bottom: 14px;
+        }
+        #launcherTab .lt-effects-grid > .s-section:first-child { grid-row: span 2; }
+        #launcherTab .lt-group-title {
+            color: rgba(255,255,255,.9);
+            font: 700 14px/1.4 'Montserrat Alternates', sans-serif;
+            padding: 4px 0 0;
+        }
+        html.user-font-active body :not(code):not(pre):not(kbd):not(samp):not(svg):not(path) {
+            font-family: var(--user-font), 'Montserrat Alternates', sans-serif !important;
+        }
+        #launcherTab .font-controls { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+        #launcherTab .font-controls .sb-pos-row { flex-wrap: wrap; }
+        #launcherTab .font-controls .s-input { width: 100%; min-width: 0; }
+        #launcherTab .font-controls #fontSearch { box-sizing: border-box; height: 36px; flex: none; }
+        #launcherTab .font-preview { color: rgba(255,255,255,.7); font-size: 12px; line-height: 1.5; }
+        #launcherTab .font-list { display: flex; flex-direction: column; gap: 5px; max-height: 240px; overflow-y: auto; }
+        #launcherTab .font-list { color-scheme: dark; scrollbar-color: rgba(220,220,220,.45) rgba(25,25,25,.45); scrollbar-width: thin; }
+        #launcherTab .font-list::-webkit-scrollbar { width: 6px; }
+        #launcherTab .font-list::-webkit-scrollbar-track { background: rgba(25,25,25,.45); border-radius: 6px; }
+        #launcherTab .font-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,.3); border-radius: 6px; }
+        #launcherTab .font-list::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+        #launcherTab .font-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 9px 10px; text-align: left; color: #eee; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09); border-radius: 8px; cursor: pointer; }
+        #launcherTab .font-option:hover { background: rgba(255,255,255,.09); }
+        #launcherTab .font-option[hidden], #launcherTab #fontSearchEmpty[hidden] { display: none; }
+        #launcherTab .font-option.active { background: rgba(var(--accent2-rgb), .24); border-color: rgba(var(--accent2-rgb), .7); }
+        #launcherTab .font-option-name { font-size: 12px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+        #launcherTab .font-option-sample { font-size: 15px; flex-shrink: 0; color: rgba(255,255,255,.8); }
+        #launcherTab .lt-custom-grid { columns: 2; column-gap: 14px; flex-shrink: 0; }
+        #launcherTab .lt-custom-grid > .s-section {
+            display: inline-block;
+            width: 100%;
+            break-inside: avoid;
+            margin: 0 0 14px;
+        }
+        #launcherTab .lt-custom-grid .s-input-row { flex-wrap: wrap; }
+        #launcherTab .lt-custom-grid .s-input-label { flex: 1 1 100%; }
+        #launcherTab .lt-custom-grid .s-input { flex: 1 1 100%; min-width: 0; }
+        #launcherTab .lt-game-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: center; padding-right: 16px; }
+        #launcherTab .lt-game-row > .launch-item { margin: 0; min-width: 0; }
+        #launcherTab .lt-limit-row { justify-content: flex-start; gap: 20px; flex-wrap: wrap; }
+        #launcherTab .lt-limit-row .s-input-text { flex: 0 1 135px; }
+        @media (max-width: 700px) {
+            #launcherTab .lt-custom-grid { columns: 1; }
+            #launcherTab .lt-game-row { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+            #launcherTab .lt-game-row > .launch-item { margin: 0 16px; }
+            #launcherTab .lt-window-grid { columns: 1; }
+            #launcherTab .lt-effects-grid { grid-template-columns: minmax(0, 1fr); }
+            #launcherTab .lt-effects-grid > .s-section:first-child { grid-row: auto; }
+        }
         /* Два тумблера в одну линию внутри карточки (без инлайн-margin:
            горизонтальные отступы даёт сама обёртка) */
         #launcherTab .lt-toggles {
@@ -4869,11 +4929,11 @@
         /* ---- MODS MODAL (fullscreen) ---- */
         .mods-modal {
             --mods-gutter: clamp(14px, 4vw, 36px);
-            --mods-line: rgba(215, 227, 247, 0.14);
-            --mods-muted: #b6c1d1;
-            --mods-card: rgba(28, 36, 50, 0.86);
-            --mods-card-hover: rgba(39, 49, 66, 0.96);
-            --mods-focus: #afccf6;
+            --mods-line: rgba(var(--vignette-light, 205, 205, 205), 0.18);
+            --mods-muted: #c3c3c3;
+            --mods-card: rgba(var(--vignette-light, 205, 205, 205), 0.12);
+            --mods-card-hover: rgba(var(--vignette-light, 205, 205, 205), 0.20);
+            --mods-focus: rgb(var(--vignette-light, 205, 205, 205));
             display: none;
             position: fixed;
             inset: 0;
@@ -4948,7 +5008,7 @@
         }
 
         .mods-tab.active {
-            background: rgba(173, 203, 247, 0.09);
+            background: rgba(var(--vignette-light, 205, 205, 205), 0.12);
             border-bottom-color: var(--mods-focus);
             color: #fff;
         }
@@ -4985,6 +5045,12 @@
             gap: 10px;
         }
         .mods-grid > .mods-empty, .ml-catalog-grid > .mods-empty { grid-column: 1 / -1; }
+        #patchPresetsGrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+        #patchPresetsGrid .mods-card { padding: 18px; gap: 12px; }
+        #patchPresetsGrid .mods-card-footer { gap: 10px; margin-top: auto; }
+        #patchPresetsGrid .mods-install-btn { width: auto; flex-shrink: 0; }
+        #patchPresetsGrid .mods-card-desc { min-height: 3em; }
+        #patchPresetsGrid .mods-card-status:empty { display: none; }
 
         /* Единый «материал» карточек меню «Моды»: одинаковые фон/бордер/радиус
            у сеточных (.mods-card, .ml-catalog-card) и строчных
@@ -5792,7 +5858,7 @@
             max-width: 100%;
             border: 1px solid var(--mods-line);
             border-radius: 8px;
-            background: rgba(14, 20, 31, 0.62);
+            background: rgba(var(--surface-rgb), 0.5);
         }
         .mods-sub-tabs .ml-sub-tab { padding-inline: clamp(5px, 1.4vw, 11px); }
         .mods-toolbar .mods-action-btn { width: auto; height: 32px; padding: 0 11px; }
@@ -5828,7 +5894,7 @@
         }
         .mods-modal :is(.mods-card, .ml-catalog-card, .mods-item, .lib-card, .ml-installed-card):hover {
             background: var(--mods-card-hover);
-            border-color: rgba(173, 203, 247, 0.33);
+            border-color: rgba(220, 220, 220, 0.28);
         }
         .mods-modal :is(.mods-card-desc, .mods-card-author, .ml-card-meta, .ml-card-desc,
                        .lib-card-desc, .lib-card-meta, .mods-item-sub, .ml-installed-meta) {
@@ -5867,15 +5933,22 @@
         }
         .mods-modal .ml-search-input {
             min-height: 34px;
-            background: rgba(14, 20, 31, 0.72);
+            background: var(--mods-card);
             border-color: var(--mods-line);
         }
+        .mods-modal .ml-search-input::placeholder { color: rgba(255, 255, 255, 0.6); }
+        .mods-modal .ml-search-icon { color: rgba(255, 255, 255, 0.6); }
+        .mods-modal .ml-search-input:focus {
+            background: var(--mods-card-hover);
+            border-color: var(--mods-focus);
+        }
+        .mods-modal .ml-search-wrap:focus-within .ml-search-icon { color: var(--mods-focus); }
         .mods-modal .lib-grid { gap: 8px; }
         .mods-modal .lib-card { padding: 11px 12px; }
         .mods-modal .mods-empty { color: var(--mods-muted); }
         .mods-modal :is(button, input, [tabindex]):focus-visible,
         .script-detail-overlay :is(button, a):focus-visible {
-            outline: 2px solid #afccf6;
+            outline: 2px solid var(--mods-focus, #d0d0d0);
             outline-offset: -2px;
         }
         .mods-group-title {
@@ -5897,11 +5970,6 @@
             .mods-other-card { flex-wrap: wrap; }
             .mods-other-card .mods-item-info { flex-basis: calc(100% - 55px); }
             .mods-other-card .mods-toolbar-actions { margin-left: auto; }
-        }
-
-        #mlCatalogSearch:focus {
-            border-color: rgba(var(--accent2-rgb), 0.45) !important;
-            background: rgba(255,255,255,0.08) !important;
         }
 
         .mods-action-btn {
@@ -7575,10 +7643,10 @@
             z-index: 9001;
             pointer-events: none;
             background:
-                radial-gradient(ellipse 42% 32% at 0 0, #98dfff38, transparent 90%),
-                radial-gradient(ellipse 38% 36% at 100% 100%, #78baff30, transparent 90%),
-                radial-gradient(ellipse 74% 75% at 50% 48%, transparent 62%, #04102a66);
-            box-shadow: inset 0 0 32px #9bddff16;
+                radial-gradient(ellipse 42% 32% at 0 0, rgba(var(--vignette-light, 205, 205, 205), var(--vignette-strength, .16)), transparent 90%),
+                radial-gradient(ellipse 38% 36% at 100% 100%, rgba(var(--vignette-light, 205, 205, 205), var(--vignette-strength, .16)), transparent 90%),
+                radial-gradient(ellipse 74% 75% at 50% 48%, transparent 62%, rgba(var(--vignette-dark, 14, 14, 14), .36));
+            box-shadow: inset 0 0 32px rgba(var(--vignette-light, 205, 205, 205), .08);
         }
 
         /* Нулевая специфичность сохраняет собственное позиционирование кнопок. */
@@ -8547,11 +8615,11 @@
 
             <div class="left-panel">
                 <div class="header">
-                    <div class="title">Arizona RP</div>
+                    <div class="title" id="mainMenuTitle">Arizona RP</div>
                     <div class="subtitle">
                         <span>Launcher</span>
                         <span class="sub-sep" aria-hidden="true">·</span>
-                        <span class="sub-ver" data-appver></span>
+                        <span class="sub-ver" data-appver data-appver-short></span>
                     </div>
                 </div>
 
@@ -9172,6 +9240,7 @@
                 <!-- Лаунчер -->
                 <div id="launcherTab" class="settings-tab-content">
 
+                    <div class="lt-group-title">Кастомизация</div>
                     <!-- Обои — наверху (просьба 08.11): быстрый доступ,
                          раньше висели после всех карточек -->
                     <div class="wp-section-title"><i data-lucide="image"></i> ОБОИ</div>
@@ -9190,93 +9259,27 @@
                     </div>
                     <div id="wallpaperGrid" class="wallpaper-grid" style="display:none;"></div>
 
-                    <div class="s-section" style="flex-shrink:0;">
+                    <!-- Мелкие карточки по 2 в ряд (уборка 08.11) -->
+                    <div class="lt-custom-grid">
+                    <div class="s-section">
                         <div class="s-section-head">
-                            <span class="s-section-head-icon"><i data-lucide="hard-drive-download"></i></span>
-                            <span class="s-section-title">Установка игры</span>
+                            <span class="s-section-head-icon"><i data-lucide="type"></i></span>
+                            <span class="s-section-title">Шрифт интерфейса</span>
                         </div>
-                        <div class="s-section-body">
-                            <!-- Два тумблера в одну линию (уборка 08.11):
-                                 инлайн margin убран — отступы у обёртки -->
-                            <div class="lt-toggles">
-                                <label class="launch-item"
-                                       onclick="event.preventDefault(); toggleGameUpdateFuture()">
-                                    <input type="checkbox" id="gameUpdateFutureCheck">
-                                    <div class="s-toggle"></div>
-                                    <div class="launch-item-text">
-                                        <span class="launch-item-name">Новая графика</span>
-                                    </div>
-                                </label>
-                                <label class="launch-item"
-                                       onclick="event.preventDefault(); toggleGameUpdateCheckOnStart()">
-                                    <input type="checkbox" id="gameCheckOnStartCheck">
-                                    <div class="s-toggle"></div>
-                                    <div class="launch-item-text">
-                                        <span class="launch-item-name">Проверять при запуске лаунчера</span>
-                                    </div>
-                                </label>
-                            </div>
-                            <!-- Лимит скорости: подпись с пояснением слева,
-                                 поле и единицы — справа, как в остальных строках -->
-                            <div class="s-input-row">
-                                <div class="s-input-text">
-                                    <span class="s-input-label">Лимит скорости</span>
-                                    <span class="s-input-sub">0 — без ограничения</span>
-                                </div>
-                                <div class="lt-limit">
-                                    <input type="number" id="gameUpdateLimitInput" class="s-input" min="0" max="10000000" step="any"
-                                           style="width:84px; text-align:center;" onchange="applyGameUpdateLimit(this.value)">
-                                    <!-- Единицы: кастомный селект (нативный <select> в
-                                         WebView2 даёт белый попап). Нативный рядом —
-                                         он и есть источник пунктов и хранилище значения -->
-                                    <div class="s-select" id="limitUnitSelect">
-                                        <button class="s-select-btn" id="limitUnitBtn" type="button" aria-haspopup="listbox" aria-expanded="false" style="width:108px;">
-                                            <span class="s-select-val" id="limitUnitVal">МБ/с</span>
-                                            <svg class="s-select-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-                                        </button>
-                                        <div class="s-select-pop" id="limitUnitPop" role="listbox"></div>
-                                    </div>
-                                    <select id="gameUpdateLimitUnit" class="s-select-native">
-                                        <option value="kbit">Кбит/с</option>
-                                        <option value="kb">КБ/с</option>
-                                        <option value="mbit">Мбит/с</option>
-                                        <option value="mb" selected>МБ/с</option>
-                                    </select>
-                                </div><!-- /.lt-limit -->
-                            </div>
-                            <!-- Действия: три кнопки в один ровный ряд на всю ширину -->
-                            <div class="s-btn-row lt-actions">
-                                <button class="s-btn" id="gameCheckBtn" onclick="checkGameUpdate()">
-                                    <i data-lucide="search"></i> Проверить обновления
-                                </button>
-                                <button class="s-btn" id="gameRepairBtn" onclick="repairGame()">
-                                    <i data-lucide="wrench"></i> Починить игру
-                                </button>
-                                <button class="s-btn" id="gameInstallBtn" onclick="installGame()">
-                                    <i data-lucide="folder-down"></i> Установить игру...
-                                </button>
-                            </div>
-                            <div id="gameUpdateProgress" style="display:none; margin:0 16px 8px;">
-                                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-                                    <span id="gameUpdateProgressMsg" style="font-family:'Montserrat Alternates';font-size:11px;color:rgba(255,255,255,0.8);">...</span>
-                                    <span id="gameUpdateProgressPct" style="font-family:'Montserrat Alternates';font-size:11px;font-weight:600;color:rgba(130,220,150,1);">0%</span>
-                                </div>
-                                <div style="height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;">
-                                    <div id="gameUpdateProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,rgba(130,220,150,0.65),rgba(130,220,150,1));border-radius:3px;transition:width .2s;"></div>
-                                </div>
-                            </div>
-                            <div class="layout-settings-hint">
-                                Выберите версию графики, установленную в игре. При починке лаунчер проверит файлы и скачает повреждённые заново.
-                            </div>
+                        <div class="font-controls">
+                            <span class="sb-pos-label">Выберите установленный шрифт</span>
+                            <input id="fontSearch" class="s-input" type="search" placeholder="Поиск шрифта..." aria-label="Поиск шрифта" oninput="filterInterfaceFonts()">
+                            <div class="font-list" id="fontPresets" aria-label="Список шрифтов"></div>
+                            <div class="font-preview" id="fontSearchEmpty" hidden>Шрифты не найдены</div>
+                            <input id="fontFileInput" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden onchange="importInterfaceFont(this)">
+                            <button class="s-btn" type="button" onclick="document.getElementById('fontFileInput').click()"><i data-lucide="upload"></i> Выбрать файл шрифта</button>
+                            <div class="font-preview" id="fontPreview">Текущий шрифт: стандартный</div>
                         </div>
                     </div>
-
-                    <!-- Мелкие карточки по 2 в ряд (уборка 08.11) -->
-                    <div class="lt-grid">
                     <div class="s-section" style="flex-shrink:0;">
                         <div class="s-section-head">
                             <span class="s-section-head-icon"><i data-lucide="file-pen-line"></i></span>
-                            <span class="s-section-title">Заголовок окна</span>
+                            <span class="s-section-title">Заголовки</span>
                         </div>
                         <div class="s-section-body">
                             <div class="s-input-row">
@@ -9287,6 +9290,17 @@
                             </div>
                             <div style="padding:0 16px 8px;font-family:'Montserrat Alternates';font-size:10px;color:rgba(255,255,255,0.25);">
                                 Пусто — стандартный заголовок окна.
+                            </div>
+                            <div class="sb-pos-wrap">
+                                <div class="sb-pos-label">Название на главном экране</div>
+                                <div class="sb-pos-row" id="mainTitleChoices">
+                                    <button class="sb-pos-btn" data-main-title="RP" onclick="setMainTitle('RP')">RP</button>
+                                    <button class="sb-pos-btn" data-main-title="Online" onclick="setMainTitle('Online')">Online</button>
+                                </div>
+                            </div>
+                            <div class="s-input-row">
+                                <span class="s-input-label">Свой текст вместо RP</span>
+                                <input type="text" id="mainTitleInput" class="s-input" maxlength="24" placeholder="RP" oninput="previewMainTitle(this.value)" onchange="setMainTitle(this.value)">
                             </div>
                         </div>
                     </div>
@@ -9321,7 +9335,6 @@
                                 </button>
                                 <div class="sb-pos-row" style="margin-top:2px;">
                                     <button class="sb-pos-btn" onclick="startLayoutEdit('classic')">Классика</button>
-                                    <button class="sb-pos-btn" onclick="startLayoutEdit('compact')">Компакт</button>
                                     <button class="sb-pos-btn" onclick="startLayoutEdit('minimal')">Минимал</button>
                                 </div>
                             </div>
@@ -9356,42 +9369,11 @@
                             </div>
                         </div>
                     </div>
-                    </div><!-- /.lt-grid: Заголовок окна, Рамка окна, Раскладка, Профили -->
 
-                    <div class="s-section">
-                        <div class="s-section-head">
-                            <span class="s-section-head-icon"><i data-lucide="activity"></i></span>
-                            <span class="s-section-title">Статус-строка</span>
-                        </div>
-                        <div class="s-section-body">
-                            <label class="launch-item" style="margin:8px 16px;" onclick="event.preventDefault(); toggleStatusBar()">
-                                <input type="checkbox" id="statusBarCheck">
-                                <div class="s-toggle"></div>
-                                <div class="launch-item-text">
-                                    <span class="launch-item-name">Показывать статус-строку</span>
-                                </div>
-                            </label>
-                            <div class="sb-pos-wrap">
-                                <div class="sb-pos-label">Положение строки</div>
-                                <div class="sb-pos-row" id="sbPosRow">
-                                    <button class="sb-pos-btn" data-pos="bottom" onclick="setStatusBarPos('bottom')">Внизу</button>
-                                    <button class="sb-pos-btn" data-pos="top" onclick="setStatusBarPos('top')">Вверху</button>
-                                </div>
-                            </div>
-                            <div class="sb-pos-wrap">
-                                <div class="sb-pos-label">Толщина строки</div>
-                                <div class="sb-pos-row" id="sbSizeRow">
-                                    <button class="sb-pos-btn" data-size="lg" onclick="setStatusBarSize('lg')">Большая</button>
-                                    <button class="sb-pos-btn" data-size="md" onclick="setStatusBarSize('md')">Средняя</button>
-                                    <button class="sb-pos-btn" data-size="sm" onclick="setStatusBarSize('sm')">Маленькая</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
 
                     <!-- Перенесено из дебага (09.11): компактность меню и
                          зимние эффекты — постоянные настройки лаунчера -->
-                    <div class="lt-grid">
+
                     <div class="s-section">
                         <div class="s-section-head">
                             <span class="s-section-head-icon"><i data-lucide="snowflake"></i></span>
@@ -9476,7 +9458,45 @@
                         </div>
                     </div>
 
-                    </div><!-- /.lt-grid: Зимние эффекты + Анимации -->
+                    <div class="s-section">
+                        <div class="s-section-head">
+                            <span class="s-section-head-icon"><i data-lucide="activity"></i></span>
+                            <span class="s-section-title">Статус-строка</span>
+                        </div>
+                        <div class="s-section-body">
+                            <label class="launch-item" style="margin:8px 16px;" onclick="event.preventDefault(); toggleStatusBar()">
+                                <input type="checkbox" id="statusBarCheck">
+                                <div class="s-toggle"></div>
+                                <div class="launch-item-text">
+                                    <span class="launch-item-name">Показывать статус-строку</span>
+                                </div>
+                            </label>
+                            <div class="sb-pos-wrap">
+                                <div class="sb-pos-label">Вид строки</div>
+                                <div class="sb-pos-row" id="sbStyleRow">
+                                    <button class="sb-pos-btn" data-status-style="pill" onclick="setStatusBarStyle('pill')">Остров</button>
+                                    <button class="sb-pos-btn" data-status-style="strip" onclick="setStatusBarStyle('strip')">Полуостров</button>
+                                </div>
+                            </div>
+                            <div class="sb-pos-wrap">
+                                <div class="sb-pos-label">Положение строки</div>
+                                <div class="sb-pos-row" id="sbPosRow">
+                                    <button class="sb-pos-btn" data-pos="bottom" onclick="setStatusBarPos('bottom')">Внизу</button>
+                                    <button class="sb-pos-btn" data-pos="top" onclick="setStatusBarPos('top')">Вверху</button>
+                                </div>
+                            </div>
+                            <div class="sb-pos-wrap">
+                                <div class="sb-pos-label">Толщина строки</div>
+                                <div class="sb-pos-row" id="sbSizeRow">
+                                    <button class="sb-pos-btn" data-size="lg" onclick="setStatusBarSize('lg')">Большая</button>
+                                    <button class="sb-pos-btn" data-size="md" onclick="setStatusBarSize('md')">Средняя</button>
+                                    <button class="sb-pos-btn" data-size="sm" onclick="setStatusBarSize('sm')">Маленькая</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
 
                     <div class="s-section">
                         <div class="s-section-head">
@@ -9519,6 +9539,92 @@
                             </div>
                         </div>
                     </div>
+
+                    </div>
+                    <div class="lt-group-title">Игра</div>
+                    <div class="s-section" style="flex-shrink:0;">
+                        <div class="s-section-head">
+                            <span class="s-section-head-icon"><i data-lucide="hard-drive-download"></i></span>
+                            <span class="s-section-title">Установка игры</span>
+                        </div>
+                        <div class="s-section-body">
+                            <!-- Два тумблера в одну линию (уборка 08.11):
+                                 инлайн margin убран — отступы у обёртки -->
+                            <div class="lt-toggles">
+                                <label class="launch-item"
+                                       onclick="event.preventDefault(); toggleGameUpdateFuture()">
+                                    <input type="checkbox" id="gameUpdateFutureCheck">
+                                    <div class="s-toggle"></div>
+                                    <div class="launch-item-text">
+                                        <span class="launch-item-name">Новая графика</span>
+                                    </div>
+                                </label>
+                            </div>
+                            <!-- Лимит скорости: подпись с пояснением слева,
+                                 поле и единицы — справа, как в остальных строках -->
+                            <div class="lt-game-row">
+                            <div class="s-input-row lt-limit-row">
+                                <div class="s-input-text">
+                                    <span class="s-input-label">Лимит скорости</span>
+                                    <span class="s-input-sub">0 — без ограничения</span>
+                                </div>
+                                <div class="lt-limit">
+                                    <input type="number" id="gameUpdateLimitInput" class="s-input" min="0" max="10000000" step="any"
+                                           style="width:84px; text-align:center;" onchange="applyGameUpdateLimit(this.value)">
+                                    <!-- Единицы: кастомный селект (нативный <select> в
+                                         WebView2 даёт белый попап). Нативный рядом —
+                                         он и есть источник пунктов и хранилище значения -->
+                                    <div class="s-select" id="limitUnitSelect">
+                                        <button class="s-select-btn" id="limitUnitBtn" type="button" aria-haspopup="listbox" aria-expanded="false" style="width:108px;">
+                                            <span class="s-select-val" id="limitUnitVal">МБ/с</span>
+                                            <svg class="s-select-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                                        </button>
+                                        <div class="s-select-pop" id="limitUnitPop" role="listbox"></div>
+                                    </div>
+                                    <select id="gameUpdateLimitUnit" class="s-select-native">
+                                        <option value="kbit">Кбит/с</option>
+                                        <option value="kb">КБ/с</option>
+                                        <option value="mbit">Мбит/с</option>
+                                        <option value="mb" selected>МБ/с</option>
+                                    </select>
+                                </div><!-- /.lt-limit -->
+                            </div>
+                                <label class="launch-item"
+                                       onclick="event.preventDefault(); toggleGameUpdateCheckOnStart()">
+                                    <input type="checkbox" id="gameCheckOnStartCheck">
+                                    <div class="s-toggle"></div>
+                                    <div class="launch-item-text">
+                                        <span class="launch-item-name">Проверять при запуске лаунчера</span>
+                                    </div>
+                                </label>
+                            </div>
+                            <!-- Действия: три кнопки в один ровный ряд на всю ширину -->
+                            <div class="s-btn-row lt-actions">
+                                <button class="s-btn" id="gameCheckBtn" onclick="checkGameUpdate()">
+                                    <i data-lucide="search"></i> Проверить обновления
+                                </button>
+                                <button class="s-btn" id="gameRepairBtn" onclick="repairGame()">
+                                    <i data-lucide="wrench"></i> Починить игру
+                                </button>
+                                <button class="s-btn" id="gameInstallBtn" onclick="installGame()">
+                                    <i data-lucide="folder-down"></i> Установить игру...
+                                </button>
+                            </div>
+                            <div id="gameUpdateProgress" style="display:none; margin:0 16px 8px;">
+                                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                                    <span id="gameUpdateProgressMsg" style="font-family:'Montserrat Alternates';font-size:11px;color:rgba(255,255,255,0.8);">...</span>
+                                    <span id="gameUpdateProgressPct" style="font-family:'Montserrat Alternates';font-size:11px;font-weight:600;color:rgba(130,220,150,1);">0%</span>
+                                </div>
+                                <div style="height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;">
+                                    <div id="gameUpdateProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,rgba(130,220,150,0.65),rgba(130,220,150,1));border-radius:3px;transition:width .2s;"></div>
+                                </div>
+                            </div>
+                            <div class="layout-settings-hint">
+                                Выберите версию графики, установленную в игре. При починке лаунчер проверит файлы и скачает повреждённые заново.
+                            </div>
+                        </div>
+                    </div>
+
 
                 </div>
 
@@ -10298,14 +10404,15 @@
         // и времени). Захардкоженных строк версии в разметке быть не должно.
         const APP_VERSION = window.__APP_VERSION__ || '';
 
-        /** Строка версии для интерфейса ("v2.0.0-beta.20261020.1435"). */
-        function appVersion() { return APP_VERSION; }
+        /** Отображаем базовую версию, сохраняя исходный номер сборки для работы приложения. */
+        function displayAppVersion(version) { return String(version || '').replace(/-beta(?:[.+-].*)?$/i, ''); }
+        function appVersion() { return displayAppVersion(APP_VERSION); }
 
         /** Проставляет версию во все статичные узлы с [data-appver]. */
         function fillAppVersionNodes() {
             if (!APP_VERSION) return;
             document.querySelectorAll('[data-appver]').forEach(function (el) {
-                el.textContent = APP_VERSION;
+                el.textContent = appVersion();
             });
         }
         // Узлы с [data-appver] стоят выше этого скрипта, поэтому заполняем сразу
@@ -10536,7 +10643,7 @@
                 -Math.round((left + modal.clientLeft) * dpr),
                 -Math.round((top + modal.clientTop) * dpr));
             const rgb = (csOfBake()).trim() || '11, 13, 20';
-            ctx.fillStyle = 'rgba(' + rgb + ', 0.9)';
+            ctx.fillStyle = 'rgba(' + rgb + ', 0.72)';
             ctx.fillRect(0, 0, W, H);
         }
 
@@ -11681,7 +11788,7 @@
                             const newsBlocks = parseNewsFromText(data.news.text);
                             launcherNewsDiv.innerHTML = '';
                             if (newsBlocks.length > 0) {
-                                newsBlocks.forEach((news, idx) => {
+                                newsBlocks.slice(0, 8).forEach((news, idx) => {
                                     const newsItem = document.createElement('div');
                                     newsItem.className = 'news-item news-item-clickable';
                                     const newsId = 'news_' + idx + '_' + (news.title || '').replace(/\W/g, '').substring(0, 20);
@@ -11894,7 +12001,7 @@
                 launcherNewsDiv.innerHTML = '';
 
                 if (newsBlocks.length > 0) {
-                    newsBlocks.forEach((news, idx) => {
+                    newsBlocks.slice(0, 8).forEach((news, idx) => {
                         const newsItem = document.createElement('div');
                         newsItem.className = 'news-item news-item-clickable';
                         // Уникальный ID новости по заголовку + индексу
@@ -13464,7 +13571,7 @@
                     io.unobserve(en.target);
                     const img = en.target.querySelector('img[data-ml-src]');
                     if (!img || img.src) return;
-                    _fetchImageData(img.dataset.mlSrc).then(src => { img.src = src; });
+                    _fetchCatalogThumbnail(img.dataset.mlSrc).then(src => { if (img.isConnected) img.src = src; });
                 });
             }, { rootMargin: '200px' });
             window._mlImgObserver = io;
@@ -13529,7 +13636,7 @@
                     fallback.style.cssText = 'display:flex;align-items:center;justify-content:center;width:100%;height:100%;position:absolute;inset:0;';
                     fallback.innerHTML = escapeHtml(item.icon) || '<i data-lucide="moon"></i>';
                     preview.appendChild(fallback);
-                    if (_imgCache[item.image]) img.src = _imgCache[item.image];
+                    if (_catalogThumbCache[item.image]) img.src = _catalogThumbCache[item.image];
                     else _mlEnsureImgLoader().observe(preview);
                 } else {
                     preview.innerHTML = escapeHtml(item.icon) || '<i data-lucide="moon"></i>';
@@ -14227,6 +14334,28 @@
             склеиваются в один. Одновременно качаем максимум 3 — пачка из
             20+ запросов ловила троттлинг GitHub (диагностика 15.11). */
         const _imgInflight = {};
+        const _catalogThumbCache = {};
+        const _catalogThumbInflight = {};
+        async function _fetchCatalogThumbnail(url) {
+            if (_catalogThumbCache[url]) return _catalogThumbCache[url];
+            if (_catalogThumbInflight[url]) return _catalogThumbInflight[url];
+            _catalogThumbInflight[url] = (async () => {
+                await _imgSlot();
+                try {
+                    if (window.__TAURI__) {
+                        const result = await window.pywebview.api.fetch_catalog_thumbnail(url);
+                        if (result && result.success && result.data_url) {
+                            _catalogThumbCache[url] = result.data_url;
+                            return result.data_url;
+                        }
+                    }
+                } catch (e) { console.warn('Не удалось загрузить миниатюру:', e); }
+                finally { _imgRelease(); }
+                return url;
+            })();
+            try { return await _catalogThumbInflight[url]; }
+            finally { delete _catalogThumbInflight[url]; }
+        }
         let _imgActive = 0;
         const _imgQueue = [];
         function _imgSlot() {
@@ -15259,7 +15388,7 @@
                             <i data-lucide="download"></i> Установить
                         </button>
                     </div>
-                    <div id="installStatus_${idx}" style="font-family:'Montserrat Alternates';font-size:11px;color:rgba(255,255,255,0.45);min-height:14px;margin-top:2px;"></div>
+                    <div class="mods-card-status" id="installStatus_${idx}" style="font-family:'Montserrat Alternates';font-size:11px;color:rgba(255,255,255,0.65);"></div>
                 `;
                 grid.appendChild(card);
             });
@@ -16847,6 +16976,55 @@
             return { accent, accent2 };
         }
 
+        function _vignettePalette(pixels) {
+            let count = 0, blue = 0, white = 0, luminance = 0, redSum = 0, greenSum = 0, blueSum = 0;
+            for (let i = 0; i < pixels.length; i += 4) {
+                if (pixels[i + 3] < 200) continue;
+                const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+                const max = Math.max(r, g, b), min = Math.min(r, g, b);
+                count++;
+                redSum += r; greenSum += g; blueSum += b;
+                luminance += .2126 * r + .7152 * g + .0722 * b;
+                if (b - r > 20 && b >= g && max - min > 25) blue++;
+                if (min > 205 && max - min < 35) white++;
+            }
+            const blueRatio = count ? blue / count : 0;
+            const whiteRatio = count ? white / count : 0;
+            const brightness = count ? luminance / count / 255 : 0;
+            const averages = count ? [redSum / count, greenSum / count, blueSum / count] : [128, 128, 128];
+            const mean = (averages[0] + averages[1] + averages[2]) / 3;
+            const light = averages.map(c => Math.round(Math.max(180, Math.min(225, 205 + (c - mean) * .35))));
+            return {
+                light: light.join(', '),
+                dark: '14, 14, 14',
+                strength: Math.max(.07, .19 - whiteRatio * .09 - blueRatio * .05).toFixed(3)
+            };
+        }
+
+        let _vignetteRequest = 0;
+        function _adaptVignette(dataUrl) {
+            const request = ++_vignetteRequest;
+            const style = document.documentElement.style;
+            for (const key of ['--vignette-light', '--vignette-dark', '--vignette-strength']) style.removeProperty(key);
+            if (!dataUrl) return;
+            const image = new Image();
+            image.onload = () => {
+                if (request !== _vignetteRequest) return;
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = canvas.height = 64;
+                    const context = canvas.getContext('2d', { willReadFrequently: true });
+                    context.drawImage(image, 0, 0, 64, 64);
+                    const palette = _vignettePalette(context.getImageData(0, 0, 64, 64).data);
+                    style.setProperty('--vignette-light', palette.light);
+                    style.setProperty('--vignette-dark', palette.dark);
+                    style.setProperty('--vignette-strength', palette.strength);
+                } catch { /* Изображение недоступно для чтения canvas. */ }
+            };
+            image.crossOrigin = 'anonymous';
+            image.src = dataUrl;
+        }
+
         async function _extractMonetFromDataUrl(dataUrl) {
             return await new Promise((resolve, reject) => {
                 const img = new Image();
@@ -17249,6 +17427,7 @@
         function applyBgImage(dataUrl) {
             const container = document.getElementById('container');
             const normalized = _normalizeBgUrl(dataUrl);
+            _adaptVignette(normalized);
             if (normalized) {
                 container.style.backgroundImage = `url('${normalized}')`;
                 container.style.backgroundSize = 'cover';
@@ -17275,6 +17454,9 @@
                 console.warn('get_launcher_settings:', e);
             }
             perfMark('  get_launcher_settings done');
+            applyMainTitle();
+            await applyInterfaceFont();
+            loadInterfaceFontList();
 
             // Применяем обои из конфига мгновенно
             if (launcherSettings.bg_data) {
@@ -17359,6 +17541,158 @@
             _bindTitlebarDblClick();
             _bindWindowStateEvents();
             _syncMaxState();
+        }
+
+        let _interfaceFontFace = null;
+        let _interfaceFontRequest = 0;
+
+        function _fontDatabase() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open('launcher-fonts', 1);
+                request.onupgradeneeded = () => request.result.createObjectStore('fonts');
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function _fontStorage(mode, value) {
+            const db = await _fontDatabase();
+            return await new Promise((resolve, reject) => {
+                const tx = db.transaction('fonts', mode);
+                const store = tx.objectStore('fonts');
+                const request = mode === 'readwrite' ? store.put(value, 'custom') : store.get('custom');
+                let result;
+                request.onsuccess = () => { result = request.result; };
+                tx.oncomplete = () => { db.close(); resolve(result); };
+                tx.onerror = tx.onabort = () => { db.close(); reject(tx.error || request.error); };
+            });
+        }
+
+        async function applyInterfaceFont() {
+            const request = ++_interfaceFontRequest;
+            const setting = launcherSettings.interface_font || { type: 'default' };
+            let family = '';
+            let description = 'стандартный';
+            try {
+                if (setting.type === 'file') {
+                    const saved = await _fontStorage('readonly');
+                    if (!saved || !saved.data) throw new Error('Файл шрифта не найден');
+                    const face = new FontFace('LauncherCustomFont', saved.data);
+                    await face.load();
+                    if (request !== _interfaceFontRequest) return;
+                    if (_interfaceFontFace) document.fonts.delete(_interfaceFontFace);
+                    document.fonts.add(face);
+                    _interfaceFontFace = face;
+                    family = 'LauncherCustomFont';
+                    description = saved.name;
+                } else if (setting.type === 'system' && typeof setting.name === 'string') {
+                    family = setting.name.slice(0, 80);
+                    description = family;
+                }
+            } catch (e) {
+                console.warn('Шрифт интерфейса:', e);
+                description = 'стандартный (не удалось загрузить файл)';
+            }
+            if (request !== _interfaceFontRequest) return;
+            const root = document.documentElement;
+            root.classList.toggle('user-font-active', !!family);
+            if (family) root.style.setProperty('--user-font', JSON.stringify(family));
+            else root.style.removeProperty('--user-font');
+            const preview = document.getElementById('fontPreview');
+            if (preview) preview.textContent = 'Текущий шрифт: ' + description;
+            document.querySelectorAll('#fontPresets [data-font]').forEach(btn =>
+                btn.classList.toggle('active', btn.dataset.font === (setting.type === 'system' ? setting.name : setting.type)));
+        }
+
+        async function loadInterfaceFontList() {
+            const list = document.getElementById('fontPresets');
+            if (!list) return;
+            let names = ['Segoe UI', 'Arial', 'Tahoma', 'Verdana', 'Georgia', 'Times New Roman'];
+            try {
+                const result = await window.pywebview.api.get_system_fonts();
+                if (result && result.success && Array.isArray(result.fonts) && result.fonts.length) names = result.fonts;
+            } catch (e) { console.warn('Список шрифтов:', e); }
+            list.replaceChildren();
+            const addOption = (name, family) => {
+                const btn = document.createElement('button');
+                btn.type = 'button'; btn.className = 'font-option'; btn.dataset.font = family;
+                const label = document.createElement('span'); label.className = 'font-option-name'; label.textContent = name;
+                const sample = document.createElement('span'); sample.className = 'font-option-sample'; sample.textContent = 'Аа Бб 123';
+                sample.style.setProperty('font-family', JSON.stringify(family === 'default' ? 'Montserrat Alternates' : family) + ', sans-serif', 'important');
+                label.style.setProperty('font-family', JSON.stringify(family === 'default' ? 'Montserrat Alternates' : family) + ', sans-serif', 'important');
+                btn.append(label, sample);
+                btn.addEventListener('click', () => selectInterfaceFont(family));
+                list.appendChild(btn);
+            };
+            addOption('Стандартный', 'default');
+            [...new Set(names)].sort((a, b) => a.localeCompare(b)).forEach(name => addOption(name, name));
+            const selected = launcherSettings.interface_font || { type: 'default' };
+            list.querySelectorAll('[data-font]').forEach(btn => btn.classList.toggle('active', btn.dataset.font === (selected.type === 'system' ? selected.name : selected.type)));
+            filterInterfaceFonts();
+        }
+
+        function filterInterfaceFonts() {
+            const list = document.getElementById('fontPresets');
+            const input = document.getElementById('fontSearch');
+            if (!list || !input) return;
+            const query = input.value.trim().toLocaleLowerCase();
+            let visible = 0;
+            list.querySelectorAll('.font-option').forEach(btn => {
+                const match = btn.querySelector('.font-option-name').textContent.toLocaleLowerCase().includes(query);
+                btn.hidden = !match;
+                if (match) visible++;
+            });
+            list.scrollTop = 0;
+            const empty = document.getElementById('fontSearchEmpty');
+            if (empty) empty.hidden = visible !== 0;
+        }
+
+        function selectInterfaceFont(name) {
+            launcherSettings.interface_font = name === 'default' ? { type: 'default' } : { type: 'system', name };
+            applyInterfaceFont();
+            Promise.resolve(persistLauncherSettings()).catch(e => console.warn('Сохранение шрифта:', e));
+        }
+
+        async function importInterfaceFont(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            try {
+                if (file.size > 20 * 1024 * 1024) throw new Error('Файл больше 20 МБ');
+                if (!/\.(ttf|otf|woff2?)$/i.test(file.name)) throw new Error('Поддерживаются TTF, OTF, WOFF и WOFF2');
+                const data = await file.arrayBuffer();
+                const test = new FontFace('LauncherFontTest', data);
+                await test.load();
+                await _fontStorage('readwrite', { name: file.name, data });
+                launcherSettings.interface_font = { type: 'file' };
+                await applyInterfaceFont();
+                await persistLauncherSettings();
+                showNotification('Шрифт применён', 'success');
+            } catch (e) {
+                console.warn('Не удалось загрузить шрифт:', e);
+                showNotification('Не удалось загрузить шрифт: ' + (e.message || 'ошибка файла'), 'error');
+            } finally { input.value = ''; }
+        }
+
+        function applyMainTitle() {
+            const value = typeof launcherSettings.main_title_suffix === 'string' ? launcherSettings.main_title_suffix.trim() : '';
+            const suffix = value || 'RP';
+            const title = document.getElementById('mainMenuTitle');
+            if (title) title.textContent = 'Arizona ' + suffix;
+            const input = document.getElementById('mainTitleInput');
+            if (input && document.activeElement !== input) input.value = value === 'RP' || value === 'Online' ? '' : value;
+            document.querySelectorAll('#mainTitleChoices [data-main-title]').forEach(btn =>
+                btn.classList.toggle('active', btn.dataset.mainTitle === suffix));
+        }
+
+        function previewMainTitle(value) {
+            const title = document.getElementById('mainMenuTitle');
+            if (title) title.textContent = 'Arizona ' + (value.trim() || 'RP');
+        }
+
+        function setMainTitle(value) {
+            launcherSettings.main_title_suffix = String(value || '').trim().slice(0, 24) || 'RP';
+            applyMainTitle();
+            persistLauncherSettings();
         }
 
         async function saveWindowTitle(title) {
@@ -17966,8 +18300,26 @@
             for (let i = 0; i < sizeBtns.length; i++) {
                 sizeBtns[i].classList.toggle('active', sizeBtns[i].dataset.size === launcherSettings.status_bar_size);
             }
+            const style = layout && layout.status && layout.status.style === 'strip' ? 'strip' : 'pill';
+            document.querySelectorAll('#sbStyleRow [data-status-style]').forEach(btn =>
+                btn.classList.toggle('active', btn.dataset.statusStyle === style));
             // Строка меняет безопасные отступы раскладки.
             if (typeof _layoutRepositionCurrent === 'function') _layoutRepositionCurrent();
+        }
+
+        function setStatusBarStyle(style) {
+            if (!['pill', 'strip'].includes(style) || !_layoutReady) return;
+            const point = Object.assign({}, _effectiveLayout().status, { style });
+            const profile = _activeProfile();
+            if (profile) {
+                profile.layout = Object.assign({}, profile.layout || {}, { status: point });
+                _saveProfiles();
+            } else {
+                _layoutGlobal = _layoutNormalize(Object.assign({}, _layoutGlobal, { status: point }));
+                launcherSettings.layout = _layoutClone(_layoutGlobal);
+            }
+            persistLauncherSettings();
+            applyStatusBar();
         }
 
         function setStatusBarPos(pos) {
@@ -20360,7 +20712,7 @@
                         _setDebugEl('dbgPythonVersion',  d.python_version  || '—');
                         
                         // Лаунчер
-                        _setDebugEl('dbgAppVersion',     d.app_version     || appVersion());
+                        _setDebugEl('dbgAppVersion',     displayAppVersion(d.app_version || appVersion()));
                         _setDebugEl('dbgConfigPath',     d.config_path     || '—');
                         _setDebugEl('dbgDocsPath',       d.docs_path       || '—');
                         
@@ -22071,6 +22423,7 @@
             // profiles_compact — глобальный флаг; сохраняем его всегда.
             persistLauncherSettings();
             _finishLayoutEdit();
+            applyStatusBar();
             showNotification(profile
                 ? 'Раскладка сохранена в профиль «' + profile.name + '»'
                 : 'Раскладка сохранена', 'success');
@@ -22324,7 +22677,7 @@
             if (kind === 'status' && _layoutDraft.status) {
                 // Два вида строки: «остров» парит с отступом от края,
                 // «пилюля» прижата к краю — выбирается здесь же
-                items.push({ act: 'style', label: 'Вид — ' + (_layoutDraft.status.style === 'strip' ? 'пилюля' : 'остров') });
+                items.push({ act: 'style', label: 'Вид — ' + (_layoutDraft.status.style === 'strip' ? 'полуостров' : 'остров') });
             }
             items.push(
                 { act: 'compact', label: 'Компакт — ' + (_layoutObjCompact(kind) ? 'вкл' : 'выкл') },

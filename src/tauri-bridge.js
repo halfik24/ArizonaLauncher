@@ -32,6 +32,7 @@
   "get_install_action_api": ["folderPath"],
   "check_patches_available_api": ["version"],
   "fetch_image_as_base64": ["url"],
+  "fetch_catalog_thumbnail": ["url"],
   "log_event": ["level", "scope", "message"],
   "is_gta_running": ["consumeExit"],
   "get_wallpaper_thumb": ["filename"],
@@ -78,6 +79,19 @@
   function resolveInvoke() {
     var t = window.__TAURI__;
     if (t && t.core && typeof t.core.invoke === 'function') return t.core.invoke;
+    if (location.origin === 'http://127.0.0.1:8765') {
+      return function (command, payload) {
+        if (command === 'is_gta_running') payload = {};
+        if (Object.keys(payload).length) {
+          return Promise.reject(new Error('Команда с параметрами недоступна в предпросмотре'));
+        }
+        return fetch('/api/' + encodeURIComponent(command), { cache: 'no-store' })
+          .then(function (response) {
+            if (!response.ok) throw new Error('Backend предпросмотра недоступен');
+            return response.json();
+          });
+      };
+    }
     return null;
   }
 

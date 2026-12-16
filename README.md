@@ -7,7 +7,7 @@
 [![Tauri](https://img.shields.io/badge/Tauri_2-green.svg)](https://tauri.app)
 [![Platform](https://img.shields.io/badge/platform-Windows_10/11-blue.svg)](#требования)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/status-beta-blueviolet.svg)](https://github.com/halfik24/ArizonaLauncher/releases)
+[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/halfik24/ArizonaLauncher/releases)
 
 > Лаунчер для Arizona RP на Rust + Tauri 2. Полная переработка v1 на Python/pywebview: нативный бэкенд, быстрый запуск, установщик без прав администратора.
 
@@ -111,8 +111,8 @@ CI собирает установщик на каждый push в `main` и н�
 
 | Вид тега | Пример | Что происходит |
 | --- | --- | --- |
-| Стабильный | `v2.0.0-beta.123` | Сборка по тегу, версия берётся из тега, публикуется [Release](https://github.com/halfik24/ArizonaLauncher/releases) с установщиком |
-| Ночной | `nightly-20261020` | Сборка со штампом версии по времени (хранение артефакта — стандартные для GitHub 90 дней) |
+| Стабильный | `v2.0.0` | Сборка по тегу, версия берётся из тега, публикуется [Release](https://github.com/halfik24/ArizonaLauncher/releases) с установщиком |
+| Ночной | `nightly-20261020` | Сборка с базовой версией проекта (хранение артефакта — стандартные для GitHub 90 дней) |
 
 Установщики не имеют цифровой подписи: Windows SmartScreen может показывать предупреждение при первом запуске — это ожидаемо для сборок без сертификата.
 

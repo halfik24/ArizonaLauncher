@@ -11,15 +11,11 @@
  * захардкоженных строк версии в index.html быть не должно.
  *
  * Использование:
- *   node tools/set-version.js            базовая версия: 2.0.0-beta
- *   node tools/set-version.js --build    с номером сборки: 2.0.0-beta.20261020.1435
+ *   node tools/set-version.js            базовая релизная версия: 2.0.0
+ *   node tools/set-version.js --build    та же релизная версия
  *   node tools/set-version.js --print    только показать, ничего не писать
  *
- * Номер сборки — дата и время запуска (YYYYMMDD.<минуты с полуночи>, локальное
- * время). Минуты с полуночи вместо HHMM: семвер запрещает ведущий ноль в
- * числовом идентификаторе prerelease — старый HHMM падал на сборках после
- * полуночи (00:47 давало .047, проверено 15.11: "must be a semver string");
- * минуты с полуночи (0..1439) ведущих нулей не дают никогда.
+ * Релизная версия не получает временной суффикс.
  */
 
 'use strict';
@@ -30,7 +26,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 
 // Базовая версия. Единственное место, где её нужно править при выходе релиза.
-const BASE = '2.0.0-beta';
+const BASE = '2.0.0';
 
 /**
  * Файлы, в которых хранится версия, и как именно её туда писать.
@@ -84,22 +80,13 @@ function header() {
   ].join('\n');
 }
 
-/** Сборка номера сборки: YYYYMMDD.<минуты с полуночи> (без ведущих нулей). */
-function buildNumber(now = new Date()) {
-  const p = (n) => String(n).padStart(2, '0');
-  const date = `${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}`;
-  const time = String(now.getHours() * 60 + now.getMinutes());
-  return `${date}.${time}`;
-}
-
-/** Полная версия: базовая или базовая с номером сборки. */
-function resolveVersion(withBuild, now) {
-  return withBuild ? `${BASE}.${buildNumber(now)}` : BASE;
+/** Базовая версия релиза. */
+function resolveVersion() {
+  return BASE;
 }
 
 function run() {
   const args = process.argv.slice(2);
-  const withBuild = args.includes('--build');
   const printOnly = args.includes('--print');
   // --set <версия|v-тег>: явная версия — CI передаёт тег релиза
   // (v2.0.0-beta.123 → 2.0.0-beta.123), чтобы версия сборки совпадала с тегом
@@ -108,7 +95,7 @@ function run() {
 
   const version = explicit
     ? String(explicit).replace(/^v/, '').trim()
-    : resolveVersion(withBuild);
+    : resolveVersion();
   if (!version) {
     console.error('[set-version] --set требует аргумент-версию');
     process.exitCode = 1;

@@ -5,6 +5,8 @@ mod game_update;
 mod launcher;
 mod plugin;
 mod util;
+#[cfg(debug_assertions)]
+mod preview;
 
 use config::AppState;
 use tauri::Manager;
@@ -82,6 +84,8 @@ fn main() {
                     .unwrap_or_else(|| "system".to_string())
             };
             app.manage(state);
+            #[cfg(debug_assertions)]
+            preview::start(app.handle().clone());
             if let Some(window) = app.get_webview_window("main") {
                 launcher::apply_window_frame(&window, &frame_mode);
                 let _ = window.show();
@@ -163,6 +167,8 @@ fn main() {
             launcher::get_install_action_api,
             launcher::check_patches_available_api,
             launcher::fetch_image_as_base64,
+            launcher::fetch_catalog_thumbnail,
+            launcher::get_system_fonts,
             launcher::get_debug_info,
             launcher::minimize_window,
             launcher::minimize_to_tray,

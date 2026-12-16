@@ -81,7 +81,7 @@ jobs:
               "The exact installer can be scanned later using this hash: $sha256"
             ) | Set-Content -LiteralPath "out/VIRUSTOTAL.txt" -Encoding utf8
             @(
-              "Установщик beta собран в GitHub Actions. Он не имеет цифровой подписи; Windows SmartScreen может предупреждать при первом запуске."
+              "Установщик собран в GitHub Actions. Он не имеет цифровой подписи; Windows SmartScreen может предупреждать при первом запуске."
               ""
               "SHA-256: $sha256"
               "VirusTotal: сканирование не выполнено перед публикацией; результат будет добавлен позже."
@@ -169,7 +169,7 @@ jobs:
           }
 
           @(
-            "Установщик beta собран в GitHub Actions. Он не имеет цифровой подписи; Windows SmartScreen может предупреждать при первом запуске."
+            "Установщик собран в GitHub Actions. Он не имеет цифровой подписи; Windows SmartScreen может предупреждать при первом запуске."
             ""
             "SHA-256: $sha256"
             "VirusTotal: $reportUrl"
@@ -204,13 +204,10 @@ jobs:
             throw "Release $env:TAG_NAME уже существует; запрещена тихая замена установщика и hash"
           }
           $title = "Arizona RP Launcher $env:TAG_NAME"
-          gh release create "$env:TAG_NAME" `
-            "$($setup.FullName)" `
-            "out/SHA256SUMS.txt" `
-            "out/VIRUSTOTAL.txt" `
-            --repo $env:GITHUB_REPOSITORY `
-            --title "$title" `
-            --notes-file "out/RELEASE_NOTES.md" `
-            --prerelease
+          $releaseArgs = @('release', 'create', $env:TAG_NAME, $setup.FullName,
+            'out/SHA256SUMS.txt', 'out/VIRUSTOTAL.txt', '--repo', $env:GITHUB_REPOSITORY,
+            '--title', $title, '--notes-file', 'out/RELEASE_NOTES.md')
+          if ($env:TAG_NAME -match '^v\d+\.\d+\.\d+-') { $releaseArgs += '--prerelease' }
+          & gh @releaseArgs
           if ($LASTEXITCODE -ne 0) { throw "не удалось создать/обновить Release" }
           Write-Host "Release $env:TAG_NAME опубликован с $($setup.Name)"
