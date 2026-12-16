@@ -5808,7 +5808,7 @@
             gap: 8px;
         }
         .ml-inventory-grid > .mods-empty { grid-column: 1 / -1; }
-        .ml-installed-card { min-width: 0; gap: 8px; padding: 8px 10px; }
+        .ml-installed-card { min-width: 0; gap: 8px; padding: 8px 10px; cursor: pointer; }
         .ml-installed-card .mods-item-delete { color: #e4a4a8; }
         .ml-installed-card .mods-item-toggle { background: #515c6b; }
         .ml-installed-card .mods-item-toggle.on { background: #27835a; }
@@ -6131,6 +6131,18 @@
         #uiTip.show {
             opacity: 1;
             transform: translateY(0);
+        }
+        #uiTip.filename-tip {
+            max-width: min(360px, calc(100vw - 16px));
+            box-sizing: border-box;
+            padding: 6px 9px;
+            border: 1px solid #53637b;
+            border-radius: 6px;
+            background: #232e40;
+            color: #f0f3f8;
+            overflow-wrap: anywhere;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
         }
 
         /* ── Skeleton лоадеры (шиммер) ── */
@@ -11466,18 +11478,21 @@
 
         function _ttShow(host, text) {
             const el = _ttEnsure();
+            const filename = host.hasAttribute('data-tt-overflow');
+            el.classList.toggle('filename-tip', filename);
             el.textContent = text;
-            // Замер + позиция: под элементом по центру, иначе над ним;
-            // в пределах вьюпорта с отступом 8px.
+            // Полное имя файла предпочитает свободное место над карточкой.
             const r = host.getBoundingClientRect();
             el.style.left = '0px';
             el.style.top = '0px';
             el.classList.add('show');
             const tw = el.offsetWidth, th = el.offsetHeight;
             let x = r.left + r.width / 2 - tw / 2;
-            let y = r.bottom + 8;
-            if (y + th > window.innerHeight - 8) y = r.top - th - 8;
-            if (y < 8) y = 8;
+            const above = r.top - th - 8;
+            const below = r.bottom + 8;
+            let y = filename && above >= 8 ? above : below;
+            if (y + th > window.innerHeight - 8) y = above;
+            y = Math.max(8, y);
             x = Math.max(8, Math.min(x, window.innerWidth - tw - 8));
             el.style.left = Math.round(x) + 'px';
             el.style.top = Math.round(y) + 'px';
@@ -11489,20 +11504,25 @@
 
             document.addEventListener('mouseover', (e) => {
                 const host = e.target instanceof Element
-                    ? e.target.closest('[title], [data-tt]')
+                    ? e.target.closest('[title], [data-tt], [data-tt-overflow]')
                     : null;
                 if (!host) return;
                 if (_ttHost === host) return;   // уже под ним
                 _ttHide(true);                  // ушли с прошлого — вернуть ему title
-                const text = host.title || host.dataset.tt || '';
+                const overflowOnly = host.hasAttribute('data-tt-overflow');
+                if (overflowOnly && host.scrollWidth <= host.clientWidth) return;
+                const text = overflowOnly ? host.textContent : host.title || host.dataset.tt || '';
                 if (!text.trim()) return;
-                host.dataset.tt = text;
-                host.removeAttribute('title');  // гасим нативный тултип
+                if (!overflowOnly) {
+                    host.dataset.tt = text;
+                    host.removeAttribute('title');  // гасим нативный тултип
+                }
                 _ttHost = host;
                 // Показ через 3с (просьба 08.11): вспомогательный текст не должен
                 // выскакивать мгновенно. Скрытие — мгновенно, как было.
                 _ttTimer = setTimeout(() => {
-                    if (_ttHost === host && document.contains(host)) _ttShow(host, text);
+                    if (_ttHost === host && document.contains(host)
+                        && (!overflowOnly || host.scrollWidth > host.clientWidth)) _ttShow(host, text);
                 }, 3000);
             });
 
@@ -13222,7 +13242,7 @@
                     item.innerHTML = `
                         <div class="ml-installed-icon">${icon}</div>
                         <div class="ml-installed-info">
-                            <div class="ml-installed-name" title="${sName}">${sName}</div>
+                            <div class="ml-installed-name" data-tt-overflow>${sName}</div>
                             <div class="ml-installed-meta"><span class="ml-installed-state">${enabled ? 'Включён' : 'Выключен'}</span></div>
                         </div>
                         <div class="ml-installed-actions">
@@ -13238,6 +13258,10 @@
                     `;
                     const deleteButton = item.querySelector('.mods-item-delete');
                     deleteButton.addEventListener('click', () => deleteMoonloaderScript(script.name, deleteButton));
+                    const toggleButton = item.querySelector('.mods-item-toggle');
+                    item.addEventListener('click', event => {
+                        if (!event.target.closest('button')) toggleButton.click();
+                    });
                     pane.appendChild(item);
                 });
                 empty.hidden = result.scripts.length > 0;
