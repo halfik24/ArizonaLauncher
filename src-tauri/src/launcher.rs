@@ -164,7 +164,7 @@ pub fn update_launch_params(state: State<'_, AppState>, params: serde_json::Valu
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn read_launch_params(state: State<'_, AppState>) -> Result<serde_json::Value, String> {
     let cfg = util::lock_config(&state)?;
     let value = serde_json::to_value(&cfg.launch_params).map_err(|e| e.to_string())?;
@@ -1051,8 +1051,7 @@ pub async fn start_game(
             Ok(())
         })?;
         let pid = proc.id();
-        // Detach: не держим handle
-        std::mem::forget(proc);
+        // Drop closes the process handle without terminating the child.
         Ok(serde_json::json!({"success": true, "message": format!("Launching for {}", nickname), "pid": pid}))
     } else {
         Ok(serde_json::json!({"success": false,
@@ -2078,7 +2077,7 @@ fn spawn_arizona_mods_revalidate(app: &tauri::AppHandle) {
 /// (стандартный способ детекта, blast.hk/threads/155245). Файл MoonLoader.asi
 /// в корне у сборок Аризоны может отсутствовать — рантайм встроен в их asi-набор,
 /// поэтому ориентируемся на лог + папку moonloader/.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn check_moonloader(state: State<'_, AppState>) -> Result<serde_json::Value, String> {
     let game_dir = match util::game_dir(&state) {
         Some(d) => d,
@@ -2096,10 +2095,14 @@ pub fn check_moonloader(state: State<'_, AppState>) -> Result<serde_json::Value,
             continue;
         }
         installed = true;
-        match std::fs::read(log_path) {
+        use std::io::Read;
+        match std::fs::File::open(log_path).and_then(|f| {
+            let mut head = Vec::new();
+            f.take(4096).read_to_end(&mut head)?;
+            Ok(head)
+        }) {
             Ok(bytes) => {
-                let head: Vec<u8> = bytes.iter().take(4096).cloned().collect();
-                let text = String::from_utf8_lossy(&head);
+                let text = String::from_utf8_lossy(&bytes);
                 // MoonLoader v.026.5-beta / MoonLoader v.0.26 / v.27 ...
                 if let Some(caps) = regex::Regex::new(r"MoonLoader\s+v\.([0-9]+(?:\.[0-9]+)*)(-[a-z]+)?")
                     .ok()
@@ -2298,6 +2301,16 @@ pub async fn install_arizona_mod(
     let mut bytes_done: u64 = 0;
     let mut added: Vec<String> = Vec::new();
     let mut replaced: Vec<String> = Vec::new();
+    // MoonLoader contains runtime files and user scripts. Preserve every
+    // overwritten file before writing, including on an interrupted update.
+    let moon_backup = if mod_id == 1 {
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(|e| e.to_string())?.as_nanos();
+        Some(game_dir.join(".launcher-backups").join(format!("moonloader-{stamp}")))
+    } else {
+        None
+    };
     let n = files.len();
     for (i, (rel, hash, size, date_change)) in files.iter().enumerate() {
         emit("dl", i, n, bytes_done, bytes_total);
@@ -2311,6 +2324,15 @@ pub async fn install_arizona_mod(
             std::fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
         }
         let existed = dest.exists();
+        if existed {
+            if let Some(backup) = &moon_backup {
+                let saved = backup.join(rel);
+                if let Some(parent) = saved.parent() {
+                    std::fs::create_dir_all(parent).map_err(|e| format!("Создание резервной копии: {e}"))?;
+                }
+                std::fs::copy(&dest, &saved).map_err(|e| format!("Резервная копия {}: {e}", dest.display()))?;
+            }
+        }
         std::fs::write(&dest, &body).map_err(|e| format!("write {}: {e}", dest.display()))?;
         if existed {
             replaced.push(rel.clone());
@@ -2342,7 +2364,7 @@ pub async fn install_arizona_mod(
         cfg.installed_arizona_mods = obj;
         Ok(())
     })?;
-    Ok(serde_json::json!({"success": true, "files": n, "bytes": bytes_total}))
+    Ok(serde_json::json!({"success": true, "files": n, "bytes": bytes_total, "backup": moon_backup.map(|p| p.display().to_string())}))
 }
 
 /// Кодирование сегментов относительного пути для URL (пробелы и кириллица).
@@ -2420,7 +2442,7 @@ pub async fn uninstall_arizona_mod(
 
 // ==================== Launcher Version ====================
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn get_launcher_version(state: State<'_, AppState>) -> Result<serde_json::Value, String> {
     Ok(serde_json::json!({"success": true, "version": detect_launcher_version(&state)}))
 }

@@ -5,7 +5,7 @@
   "license": "GPL-3.0-only",
   "scripts": {
     "tauri": "tauri",
-    "dev": "tauri dev",
+    "dev": "tauri dev --config src-tauri/tauri.dev.conf.json",
     "build": "node tools/build.js",
     "set-version": "node tools/set-version.js",
     "set-version:build": "node tools/set-version.js --build"

@@ -218,6 +218,7 @@ pub async fn download_to(
     // лимиты (Кбит/с, КБ/с) молча игнорировались.
     let rate = (rate_bytes > 0).then_some(rate_bytes);
     let mut due: Option<std::time::Instant> = None;
+    let mut rate_base = base;
     let mut resp = resp;
     loop {
         if cancel.load(Ordering::Relaxed) {
@@ -255,7 +256,7 @@ pub async fn download_to(
         if let Some(rate) = rate {
             let started = *due.get_or_insert(std::time::Instant::now());
             let deadline =
-                started + Duration::from_secs_f64(total as f64 / rate as f64);
+                started + Duration::from_secs_f64((total - rate_base) as f64 / rate as f64);
             while deadline > std::time::Instant::now() {
                 let sleep = (deadline - std::time::Instant::now()).min(Duration::from_millis(200));
                 tokio::time::sleep(sleep).await;
@@ -271,6 +272,7 @@ pub async fn download_to(
                         bail!("отменено");
                     }
                     due = None;
+                    rate_base = total;
                     break;
                 }
             }
@@ -395,6 +397,31 @@ mod tests {
     /// Раньше downloader брал rate только >= 1_048_576 — выбор «Кбит/с»
     /// и «КБ/с» в настройках молча игнорировался (localhost без лимита
     /// отдаёт 300 КБ практически мгновенно — это и ловит assert).
+    #[tokio::test]
+    async fn resumed_download_throttles_only_new_bytes() {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = [0; 1024];
+            let n = stream.read(&mut request).unwrap();
+            assert!(String::from_utf8_lossy(&request[..n]).to_ascii_lowercase().contains("range: bytes=1000000-"));
+            stream.write_all(b"HTTP/1.1 206 Partial Content\r\nContent-Length: 1000\r\nContent-Range: bytes 1000000-1000999/1001000\r\nConnection: close\r\n\r\n").unwrap();
+            stream.write_all(&vec![1; 1000]).unwrap();
+        });
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("file.bin");
+        fs::write(part_path(&dest), vec![0; 1_000_000]).unwrap();
+        let cancel = AtomicBool::new(false);
+        let pause = AtomicBool::new(false);
+        let result = tokio::time::timeout(Duration::from_secs(3), download_to(
+            &client(), &format!("http://{addr}/file"), &dest, 100_000, &cancel, &pause, |_| {}
+        )).await.expect("resumed download waited for previously downloaded bytes").unwrap();
+        assert_eq!(result, 1_001_000);
+        server.join().unwrap();
+    }
+
     #[tokio::test]
     async fn sub_mb_rate_throttles_download() {
         use std::io::{Read, Write};

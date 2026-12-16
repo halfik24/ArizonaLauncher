@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32" fill="none">
+  <defs>
+    <linearGradient id="ice" x2="1" y2=".35">
+      <stop stop-color="#fff"/>
+      <stop offset=".55" stop-color="#c5edff" stop-opacity=".76"/>
+      <stop offset="1" stop-color="#8bd6ff" stop-opacity=".08"/>
+    </linearGradient>
+    <path id="fern" d="M0 0H43 M5 0l9 8m-4-4h7m-7-4 12 10m-7-6h10m-5 4h6M18 0l9 7m-5-4h8M26 0l7 5m-2-5 5 3M9 0l8-6m1 6 6-5m3 5 6-4"/>
+  </defs>
+  <g stroke="url(#ice)" stroke-linecap="round" stroke-width="1.25">
+    <use href="#fern" transform="translate(1 1) rotate(6)"/>
+    <use href="#fern" transform="translate(0 1) rotate(38) scale(.71)"/>
+    <use href="#fern" transform="translate(1 2) rotate(84) scale(.66 -.66)"/>
+    <use href="#fern" transform="translate(27 1) rotate(1) scale(.84)"/>
+  </g>
+  <path fill="#e1faff" d="M16 12l.7 3 3 .7-3 .7-.7 3-.7-3-3-.7 3-.7zM36 5l.5 2 2 .5-2 .5-.5 2-.5-2-2-.5 2-.5z"/>
+</svg>

@@ -311,7 +311,8 @@ pub async fn run(
             }
             Action::Delete => {
                 log(format!("удаляю {rel} ({})", item.reason));
-                fs::remove_file(&path).ok();
+                fs::remove_file(&path)
+                    .with_context(|| format!("удаление файла {}", path.display()))?;
                 deletes += 1;
             }
             Action::DateFix => {

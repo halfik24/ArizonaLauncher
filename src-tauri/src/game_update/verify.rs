@@ -50,7 +50,7 @@ pub fn plan(
     flat: &Flat,
     target: &Path,
     repair: bool,
-    cache: &HashMap<String, String>,
+    _cache: &HashMap<String, String>,
     on_scan: Option<&(dyn Fn(u64, u64, &str) + Send + Sync)>,
     cancel: Option<&AtomicBool>,
     on_log: Option<&(dyn Fn(String) + Send + Sync)>,
@@ -153,19 +153,6 @@ pub fn plan(
 
                 let mut queued_now = false;
                 if need_hash {
-                    let cached_ok = cache.get(&e.rel).map(|h| h == &e.hash).unwrap_or(false);
-                    if cached_ok {
-                        // кэш уже верит файлу (размер и дата не менялись)
-                        p.ok += 1;
-                        if mtime != e.date {
-                            p.date_fix += 1;
-                            p.items.push(Item {
-                                entry: e.clone(),
-                                action: Action::DateFix,
-                                reason: "хэш верный, нужна только дата".into(),
-                            });
-                        }
-                    } else {
                         // хэш посчитают воркеры параллельно ниже;
                         // размер queued-файла вернём в прогресс на 2-й фазе
                         p.hashed += 1;
@@ -177,7 +164,6 @@ pub fn plan(
                             mtime,
                             entry: e.clone(),
                         }));
-                    }
                 } else if e.kind == Kind::File && mtime > e.date {
                     // файл новее манифеста: лаунчер только переставляет дату
                     p.date_fix += 1;
@@ -401,8 +387,12 @@ mod tests {
         assert_eq!(p2.date_fix, 1); // хэш верный, ставим дату
 
         let p3 = plan(&flat2, dir.path(), false, &HashMap::from([("a.img".to_string(), md5.clone())]), None, None, None);
-        assert_eq!(p3.hashed, 0); // из кэша
+        assert_eq!(p3.hashed, 1); // кэш не подтверждает содержимое файла
         assert_eq!(p3.ok, 1);
+
+        std::fs::write(dir.path().join("a.img"), b"wrong").unwrap();
+        let p4 = plan(&flat2, dir.path(), true, &HashMap::from([("a.img".to_string(), md5)]), None, None, None);
+        assert_eq!(p4.download_count, 1);
     }
 
     #[test]
