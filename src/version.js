@@ -5,4 +5,4 @@
  * Версия для сборщиков живёт в package.json / Cargo.toml / tauri.conf.json,
  * но править их руками не нужно — запустите set-version.js.
  */
-window.__APP_VERSION__ = 'v2.0.0';
+window.__APP_VERSION__ = 'v2.0.1';

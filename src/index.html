@@ -1000,159 +1000,73 @@
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            background: rgba(8, 10, 14, 0.58);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            transition: opacity 0.28s ease, visibility 0.28s ease;
+            background: rgba(8, 10, 14, .38);
+            transition: opacity .28s ease, visibility .28s ease;
             z-index: 10;
+            font-family: 'Montserrat Alternates', sans-serif;
         }
-
-        .launch-screen.visible {
-            opacity: 1;
-            visibility: visible;
-            pointer-events: all;
+        .launch-screen > canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            filter: brightness(.68);
         }
-
+        html.perf-low .launch-screen > canvas { display: none; }
+        .launch-screen.visible { opacity: 1; visibility: visible; pointer-events: all; }
         .launch-screen-panel {
-            width: min(560px, calc(100vw - 48px));
+            width: min(320px, 100%);
+            box-sizing: border-box;
             display: grid;
-            grid-template-columns: 56px minmax(0, 1fr);
-            column-gap: 16px;
-            row-gap: 8px;
+            grid-template-columns: 36px minmax(0, 1fr);
+            column-gap: 12px;
             align-items: center;
-            padding: 24px;
+            padding: 16px 18px;
+            border: 1px solid rgba(var(--accent-rgb), .36);
             border-radius: 16px;
-            background: rgba(21, 23, 27, 0.68);
-            -webkit-backdrop-filter: blur(28px) saturate(1.08);
-            backdrop-filter: blur(28px) saturate(1.08);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            background: linear-gradient(115deg, rgba(var(--accent-rgb), .32), rgba(var(--accent2-rgb), .16)),
+                        rgba(var(--surface-rgb), .76);
+            box-shadow: 0 8px 26px rgba(0,0,0,.2);
             transform: translateY(8px);
-            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform .32s cubic-bezier(.22,1,.36,1);
         }
-
-        .launch-screen.visible .launch-screen-panel {
-            transform: translateY(0) scale(1);
-        }
-
-        .launch-screen-logo {
-            grid-column: 1;
-            grid-row: 1 / span 2;
-            width: 56px;
-            height: 56px;
-            border-radius: 12px;
-            object-fit: cover;
-            border: 1px solid rgba(255, 255, 255, 0.10);
-        }
-
-        .launch-screen-title {
-            display: flex;
-            align-items: center;
+        .launch-screen.visible .launch-screen-panel { transform: translateY(0); }
+        .launch-screen-logo { grid-row: 1 / 3; width: 36px; border-radius: 10px; }
+        .launch-screen-status {
             grid-column: 2;
-            grid-row: 1;
-            font-size: 20px;
-            line-height: 26px;
-            font-weight: 500;
-            color: #eef0f3;
-            text-align: left;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.35;
+            color: white;
+            overflow-wrap: anywhere;
         }
-
         .launch-screen-server {
             grid-column: 2;
-            grid-row: 2;
-            min-height: 18px;
-            font-size: 13px;
-            line-height: 18px;
-            color: #a3a8b1;
-            text-align: left;
+            font-size: 11px;
+            line-height: 17px;
+            color: rgba(255,255,255,.82);
+            overflow-wrap: anywhere;
         }
-
+        .launch-screen-server:empty { display: none; }
         .launch-screen-bar-wrap {
             grid-column: 1 / -1;
-            margin-top: 12px;
-            width: 100%;
-            height: 4px;
-            background: #30343b;
-            border-radius: 2px;
+            margin-top: 13px;
+            height: 3px;
+            background: rgba(255,255,255,.16);
+            border-radius: 4px;
             overflow: hidden;
         }
-
         .launch-screen-bar {
             height: 100%;
-            width: 100%;
             transform: scaleX(0);
             transform-origin: left center;
-            background: rgba(var(--accent-rgb), 0.9);
-            border-radius: 2px;
-            transition: transform 0.32s ease, background-color 0.18s ease;
+            background: color-mix(in srgb, rgb(var(--accent-rgb)) 50%, white);
+            border-radius: inherit;
+            transition: transform .32s ease, background-color .18s ease;
         }
-        .launch-screen[data-state="done"] .launch-screen-bar {
-            background: #4cc38a;
-        }
-        .launch-screen[data-state="error"] .launch-screen-bar {
-            background: #e5484d;
-        }
-
-        .launch-screen-status {
-            grid-column: 1;
-            grid-row: 4;
-            font-size: 13px;
-            line-height: 20px;
-            color: #a3a8b1;
-            text-align: left;
-            min-height: 20px;
-        }
-
-        .launch-screen-badge {
-            display: inline-flex;
-            align-items: center;
-            justify-self: end;
-            grid-column: 2;
-            grid-row: 4;
-            gap: 8px;
-            padding: 0;
-            border: 0;
-            background: transparent;
-            font-size: 12px;
-            line-height: 20px;
-            font-weight: 400;
-            letter-spacing: 0;
-            text-transform: none;
-            color: #a3a8b1;
-            transition: color 0.18s ease;
-        }
-
-        .launch-screen-badge::before {
-            content: '';
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: currentColor;
-        }
-
-        .launch-screen[data-state="launch"] .launch-screen-badge {
-            color: rgba(var(--accent-rgb), 0.95);
-        }
-
-        .launch-screen[data-state="done"] .launch-screen-badge {
-            color: #4cc38a;
-        }
-
-        .launch-screen[data-state="error"] .launch-screen-badge {
-            color: #e5484d;
-        }
-
-        @media (max-width: 480px) {
-            .launch-screen-panel {
-                width: calc(100vw - 32px);
-                grid-template-columns: 48px minmax(0, 1fr);
-                column-gap: 12px;
-                padding: 20px;
-            }
-            .launch-screen-logo { width: 48px; height: 48px; }
-            .launch-screen-title { font-size: 18px; line-height: 24px; }
-            .launch-screen-server { font-size: 12px; }
-        }
+        .launch-screen[data-state="done"] .launch-screen-bar { background: #4cc38a; }
+        .launch-screen[data-state="error"] .launch-screen-status { color: #ffd2d2; }
 
         /* ── Хедер панели: тихая шапка (unslop: хедер обязан быть тихим,
            цвет живёт в кнопке «Начать игру») ───────────────────────────── */
@@ -8706,15 +8620,11 @@
             <div class="launch-screen" id="launchScreen" data-state="prep" aria-live="polite" aria-busy="true">
                 <div class="launch-screen-panel">
                     <img class="launch-screen-logo" src="app-icon.png" alt="Arizona RP Launcher">
-                    <div class="launch-screen-title">
-                        Запуск игры
-                    </div>
+                    <div class="launch-screen-status" id="launchStatus">Подготовка...</div>
                     <div class="launch-screen-server" id="launchServer"></div>
                     <div class="launch-screen-bar-wrap">
                         <div class="launch-screen-bar" id="launchBar"></div>
                     </div>
-                    <div class="launch-screen-status" id="launchStatus">Подготовка...</div>
-                    <div class="launch-screen-badge" id="launchStateLabel">Подготовка</div>
                 </div>
             </div>
 
@@ -10559,6 +10469,8 @@
             // _alignModsBaked). surface-rgb остаётся в ключе: смена палитры
             // должна перезапечь и переблить уже открытую панель/модалку.
             _bakeKey = _bakeKeyOf();
+            const launch = document.getElementById('launchScreen');
+            if (launch?.classList.contains('visible')) _showLaunchBackdrop(launch);
             _alignSettingsBaked();   // панель видна — переблить сразу
             _alignModsBaked();       // модалка видна — переблить сразу
         }
@@ -12436,11 +12348,21 @@
             screen.dataset.state = state;
             screen.setAttribute('aria-busy',
                 (state === 'prep' || state === 'launch') ? 'true' : 'false');
-            const label = document.getElementById('launchStateLabel');
-            if (label) label.textContent = LAUNCH_STATES[state];
             if (state === 'done') {
                 const bar = document.getElementById('launchBar');
                 if (bar) bar.style.transform = 'scaleX(1)';
+            }
+        }
+
+        function _showLaunchBackdrop(screen) {
+            if (!_bakeStage) return;
+            if (!_bgUrlCur || !_bakeImgOk || _bakeKey !== _bakeKeyOf()) {
+                _bakeStage.remove();
+                return;
+            }
+            if (_bakeStage.parentNode !== screen) {
+                _bakeStage.setAttribute('aria-hidden', 'true');
+                screen.prepend(_bakeStage);
             }
         }
 
@@ -12471,7 +12393,10 @@
 
             // Показываем оверлей чуть позже чтобы анимация началась красиво
             setTimeout(() => {
-                if (screen) screen.classList.add('visible');
+                if (!screen) return;
+                _showLaunchBackdrop(screen);
+                if (_bakeKey !== _bakeKeyOf()) _scheduleBakeSettingsBg(0);
+                screen.classList.add('visible');
             }, 200);
         }
 
