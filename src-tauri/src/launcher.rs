@@ -226,11 +226,11 @@ fn major_to_version(major: u32) -> &'static str {
 /// gta_sa.exe в папке: сам корень либо bin\arizona (раскладки старого лаунчера и нашей установки).
 fn find_gta_in(dir: &Path) -> Option<PathBuf> {
     let gta = dir.join("gta_sa.exe");
-    if gta.exists() {
+    if gta.is_file() {
         return Some(gta);
     }
     let gta = dir.join("bin").join("arizona").join("gta_sa.exe");
-    if gta.exists() {
+    if gta.is_file() {
         return Some(gta);
     }
     None
@@ -292,43 +292,101 @@ fn drive_roots() -> Vec<PathBuf> {
         .collect()
 }
 
-/// Скан корней дисков: папки первого уровня с «arizona» в имени (и подпапки
-/// на один уровень), с общим дедлайном, чтобы не морозить UI на больших дисках.
-fn scan_drive_roots(deadline: std::time::Instant) -> Option<PathBuf> {
-    for root in drive_roots() {
-        let Ok(entries) = fs::read_dir(&root) else { continue };
-        for e in entries.flatten() {
-            if std::time::Instant::now() > deadline {
-                return None;
+/// Ограниченный обход каталогов: сначала проверяем папки с игровыми именами,
+/// затем типичные папки-родители. Не переходим по ссылкам и точкам подключения.
+fn scan_game_roots(roots: Vec<PathBuf>, deadline: std::time::Instant) -> Option<PathBuf> {
+    use std::collections::VecDeque;
+    fn game_name(name: &str) -> bool {
+        let n = name.to_lowercase();
+        ["arizona", "аризона", "samp", "sa-mp", "gta", "grand theft auto"].iter().any(|key| n.contains(key))
+    }
+    fn container_name(name: &str) -> bool {
+        let n = name.to_lowercase();
+        ["games", "game", "игры", "игра", "program files", "rockstar"].iter().any(|key| n.contains(key))
+    }
+    let mut queue = VecDeque::new();
+    for root in roots {
+        if std::time::Instant::now() >= deadline { return None; }
+        if let Some(game) = find_gta_in(&root) { return Some(game); }
+        if let Ok(entries) = fs::read_dir(root) {
+            for entry in entries.flatten() {
+                if std::time::Instant::now() >= deadline { return None; }
+                let Ok(kind) = entry.file_type() else { continue };
+                if !kind.is_dir() || kind.is_symlink() { continue; }
+                let name = entry.file_name().to_string_lossy().into_owned();
+                if game_name(&name) { queue.push_front((entry.path(), 0, true)); }
+                else if container_name(&name) { queue.push_back((entry.path(), 0, false)); }
             }
-            if !e.file_type().map(|t| t.is_dir()).unwrap_or(false) {
-                continue;
-            }
-            let dir = e.path();
-            let name = e.file_name().to_string_lossy().to_lowercase();
-            if !name.contains("arizona") {
-                continue;
-            }
-            if let Some(g) = find_gta_in(&dir) {
-                return Some(g);
-            }
-            // Один уровень вглубь: G:\...\Arizona RP\...\gta_sa.exe
-            if let Ok(subs) = fs::read_dir(&dir) {
-                for s in subs.flatten() {
-                    if std::time::Instant::now() > deadline {
-                        return None;
-                    }
-                    if !s.file_type().map(|t| t.is_dir()).unwrap_or(false) {
-                        continue;
-                    }
-                    if let Some(g) = find_gta_in(&s.path()) {
-                        return Some(g);
-                    }
+        }
+    }
+    let mut visited = 0;
+    while let Some((dir, depth, relevant)) = queue.pop_front() {
+        if std::time::Instant::now() >= deadline || visited >= 2000 { break; }
+        visited += 1;
+        if let Some(game) = find_gta_in(&dir) { return Some(game); }
+        if depth >= 3 { continue; }
+        if let Ok(entries) = fs::read_dir(&dir) {
+            for entry in entries.flatten() {
+                if std::time::Instant::now() >= deadline { return None; }
+                let Ok(kind) = entry.file_type() else { continue };
+                if !kind.is_dir() || kind.is_symlink() { continue; }
+                let name = entry.file_name().to_string_lossy().into_owned();
+                let matches = game_name(&name);
+                if relevant || matches || container_name(&name) {
+                    queue.push_back((entry.path(), depth + 1, relevant || matches));
                 }
             }
         }
     }
     None
+}
+
+#[cfg(test)]
+mod game_search_tests {
+    use super::*;
+    #[test]
+    fn finds_supported_names_and_layouts() {
+        for name in ["Arizona Games Launcher", "Аризона", "SAMP", "SA-MP", "GTA San Andreas", "Grand Theft Auto"] {
+            for layout in ["gta_sa.exe", "bin/arizona/gta_sa.exe"] {
+                let tmp = tempfile::tempdir().unwrap();
+                let game = tmp.path().join(name).join(layout);
+                fs::create_dir_all(game.parent().unwrap()).unwrap();
+                fs::write(&game, b"").unwrap();
+                let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+                assert_eq!(scan_game_roots(vec![tmp.path().into()], deadline), Some(game), "{name}: {layout}");
+            }
+        }
+    }
+
+    #[test]
+    fn expired_deadline_stops_search() {
+        let tmp = tempfile::tempdir().unwrap();
+        let game = tmp.path().join("GTA").join("gta_sa.exe");
+        fs::create_dir_all(game.parent().unwrap()).unwrap();
+        fs::write(&game, b"").unwrap();
+        assert!(scan_game_roots(vec![tmp.path().into()], std::time::Instant::now()).is_none());
+    }
+
+    #[test]
+    fn directory_named_exe_is_not_a_game() {
+        let tmp = tempfile::tempdir().unwrap();
+        fs::create_dir_all(tmp.path().join("GTA").join("gta_sa.exe")).unwrap();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+        assert!(scan_game_roots(vec![tmp.path().into()], deadline).is_none());
+    }
+    #[test]
+    fn finds_game_in_named_folders_and_ignores_unrelated_paths() {
+        let tmp = tempfile::tempdir().unwrap();
+        let hidden = tmp.path().join("Other").join("gta_sa.exe");
+        fs::create_dir_all(hidden.parent().unwrap()).unwrap();
+        fs::write(&hidden, b"").unwrap();
+        let deadline = || std::time::Instant::now() + std::time::Duration::from_secs(2);
+        assert!(scan_game_roots(vec![tmp.path().into()], deadline()).is_none());
+        let game = tmp.path().join("Games").join("SAMP").join("Arizona").join("gta_sa.exe");
+        fs::create_dir_all(game.parent().unwrap()).unwrap();
+        fs::write(&game, b"").unwrap();
+        assert_eq!(scan_game_roots(vec![tmp.path().into()], deadline()), Some(game));
+    }
 }
 
 /// Ищет gta_sa.exe (старый лаунчер → реестр → корни дисков) без касания конфига,
@@ -366,7 +424,7 @@ fn auto_detect_game_find() -> Option<(PathBuf, Option<PathBuf>)> {
     }
 
     // Корни дисков: G:\Arizona Games Launcher\... (у других игроков игра может лежать где угодно)
-    if let Some(gta) = scan_drive_roots(deadline) {
+    if let Some(gta) = scan_game_roots(drive_roots(), deadline) {
         let dir = gta.parent().unwrap().to_path_buf();
         return Some((gta, find_launcher_exe(&dir).map(|(p, _)| p)));
     }
@@ -2299,7 +2357,11 @@ pub async fn install_arizona_mod(
     };
     let bytes_total = total;
     let mut bytes_done: u64 = 0;
-    let mut added: Vec<String> = Vec::new();
+    let mut added: Vec<String> = {
+        let cfg = util::lock_config(&state)?;
+        serde_json::from_value(cfg.installed_arizona_mods[mod_id.to_string()]["files"].clone())
+            .unwrap_or_default()
+    };
     let mut replaced: Vec<String> = Vec::new();
     // MoonLoader contains runtime files and user scripts. Preserve every
     // overwritten file before writing, including on an interrupted update.
@@ -2334,11 +2396,22 @@ pub async fn install_arizona_mod(
             }
         }
         std::fs::write(&dest, &body).map_err(|e| format!("write {}: {e}", dest.display()))?;
-        if existed {
-            replaced.push(rel.clone());
-        } else {
-            added.push(rel.clone());
+        if !added.contains(rel) {
+            if existed {
+                replaced.push(rel.clone());
+            } else {
+                added.push(rel.clone());
+            }
         }
+        util::update_config(&state, |cfg| {
+            if !cfg.installed_arizona_mods.is_object() {
+                cfg.installed_arizona_mods = serde_json::json!({});
+            }
+            let record = &mut cfg.installed_arizona_mods[mod_id.to_string()];
+            record["files"] = serde_json::json!(added);
+            record["replaced"] = serde_json::json!(replaced);
+            Ok(())
+        })?;
         // mtime = date_change из дерева (инкрементальные проверки дешевле)
         if *date_change > 0 {
             let _ = crate::game_update::downloader::set_mtime(&dest, *date_change);
@@ -2718,56 +2791,14 @@ const MAX_OTHER_BYTES: u64 = 128 * 1024 * 1024; // dll «другого» (DxVK 
 /// DNS-имя резолвится и КАЖДЫЙ адрес проверяется: публичная A-запись может
 /// вести на 127.0.0.1/169.254.169.254 (DNS-rebinding). Резолв блокирующий —
 /// в spawn_blocking (аудит Б1). IP-литерал проверяется статически.
-async fn validate_host_resolves_public(host: &str) -> Result<(), String> {
-    let h = host.trim().trim_end_matches('.').to_ascii_lowercase();
-    if h.parse::<std::net::IpAddr>().is_ok() {
-        return if is_forbidden_image_host(&h) {
-            Err("Недопустимый адрес".to_string())
-        } else {
-            Ok(())
-        };
+async fn validate_host_resolves_public(host: &str) -> Result<Vec<std::net::SocketAddr>, String> {
+    let host = host.trim_matches(['[', ']']);
+    let addresses: Vec<_> = tokio::net::lookup_host((host, 0)).await
+        .map_err(|e| format!("DNS: {e}"))?.collect();
+    if addresses.is_empty() || addresses.iter().any(|a| is_forbidden_image_host(&a.ip().to_string())) {
+        return Err("Недопустимый адрес".into());
     }
-    let host_owned = h;
-    let addrs = tokio::task::spawn_blocking(move || -> Result<Vec<std::net::IpAddr>, String> {
-        use std::net::ToSocketAddrs;
-        Ok((host_owned.as_str(), 443u16)
-            .to_socket_addrs()
-            .map_err(|e| format!("DNS: {e}"))?
-            .map(|s| s.ip())
-            .collect())
-    })
-    .await
-    .map_err(|e| e.to_string())?
-    .map_err(|e| e.to_string())?;
-    if addrs.is_empty() {
-        return Err("Недопустимый адрес".to_string());
-    }
-    for ip in addrs {
-        if is_forbidden_image_host(&ip.to_string()) {
-            return Err("Недопустимый адрес".to_string());
-        }
-    }
-    Ok(())
-}
-
-/// Общий клиент «ручных» закачек: без авто-редиректов (reqwest по умолчанию
-/// следует до 10 хопов и обходит SSRF-проверку исходного URL) и без прокси.
-/// Таймаут задаётся per-request (RequestBuilder::timeout).
-static FETCH_CLIENT: std::sync::OnceLock<Result<reqwest::Client, String>> =
-    std::sync::OnceLock::new();
-
-fn fetch_client() -> Result<&'static reqwest::Client, String> {
-    FETCH_CLIENT
-        .get_or_init(|| {
-            reqwest::Client::builder()
-                .no_proxy() // см. game_update::downloader::client
-                .redirect(reqwest::redirect::Policy::none())
-                .connect_timeout(std::time::Duration::from_secs(15))
-                .build()
-                .map_err(|e| e.to_string())
-        })
-        .as_ref()
-        .map_err(|e| e.clone())
+    Ok(addresses)
 }
 
 /// Максимум хопов ручного следования редиректам.
@@ -2782,7 +2813,6 @@ async fn validated_get(
     headers: reqwest::header::HeaderMap,
     timeout: std::time::Duration,
 ) -> Result<reqwest::Response, String> {
-    let client = fetch_client()?;
     let mut current = url.to_string();
     for _hop in 0..=MAX_REDIRECT_HOPS {
         let parsed = reqwest::Url::parse(&current).map_err(|_| "Недопустимый адрес".to_string())?;
@@ -2797,7 +2827,13 @@ async fn validated_get(
         if is_forbidden_image_host(&host) {
             return Err("Недопустимый адрес".to_string());
         }
-        validate_host_resolves_public(&host).await?;
+        let addresses = validate_host_resolves_public(&host).await?;
+        let client = reqwest::Client::builder()
+            .no_proxy()
+            .redirect(reqwest::redirect::Policy::none())
+            .connect_timeout(std::time::Duration::from_secs(15))
+            .resolve_to_addrs(&host, &addresses)
+            .build().map_err(|e| e.to_string())?;
         let resp = client
             .get(parsed.clone())
             .headers(headers.clone())
@@ -2864,9 +2900,6 @@ pub async fn fetch_image_as_base64(url: String) -> Result<serde_json::Value, Str
     if let Err(msg) = check_image_url(&url) {
         return Ok(serde_json::json!({"success": false, "message": msg}));
     }
-    // Общий FETCH_CLIENT (см. validated_get): TLS-соединения переиспользуются,
-    // пачка превью каталога не создаёт шторм подключений (GitHub начинал
-    // резать часть запросов, если Client строился на каждый вызов).
     let resp = match validated_get(
         &url,
         reqwest::header::HeaderMap::new(),
@@ -4029,6 +4062,105 @@ pub fn read_patches(state: State<'_, AppState>) -> Result<serde_json::Value, Str
 #[tauri::command(async)]
 pub fn write_patches(state: State<'_, AppState>, data: serde_json::Value) -> Result<serde_json::Value, String> {
     Ok(write_patches_inner(&state, &data))
+}
+
+fn modern_core_path(state: &AppState) -> Result<std::path::PathBuf, String> {
+    let cfg = util::lock_config(state)?;
+    let candidates = [&cfg.game_path, &cfg.launcher_path];
+    for candidate in candidates {
+        if candidate.is_empty() { continue; }
+        if let Some(dir) = std::path::Path::new(candidate).parent() {
+            let path = dir.join("ModernCore.ini");
+            if path.is_file() { return Ok(path); }
+        }
+    }
+    Err("ModernCore.ini не найден рядом с игрой или лаунчером".into())
+}
+
+const MODERN_CORE_KEYS: &[&str] = &[
+    "Enabled", "AllowTearing", "AsyncPresent", "Borderless", "ExclusiveFullscreen",
+    "FontAtlas", "D3dxGpuCopy", "MouseMoveThrottle", "RetainedStatic",
+    "RetainedDynamic", "RetainedIm3D", "HiZCulling", "AmbientOcclusion",
+    "ShaderFog", "DecoupledTick", "RawInput1000Hz", "CameraInterp", "WorldTextGpu",
+    "RefPoolFix", "StaticShadowCache", "OcclusionOff", "MathSse2", "ArizonaCpuOpt",
+    "HudEnabled", "HudToggleKey", "MaxFps", "SimHz", "PedTick", "ServerFps",
+    "LogEnabled", "Telemetry", "Language", "English",
+];
+
+#[tauri::command]
+pub fn read_modern_core(state: State<'_, AppState>) -> Result<serde_json::Value, String> {
+    let path = modern_core_path(&state)?;
+    let content = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
+    let mut section = false;
+    let mut values = serde_json::Map::new();
+    for line in content.lines() {
+        let line = line.trim().trim_start_matches('\u{feff}');
+        if line.starts_with('[') { section = line.eq_ignore_ascii_case("[ModernCore]"); continue; }
+        if section {
+            if let Some((key, value)) = line.split_once('=') {
+                if MODERN_CORE_KEYS.contains(&key.trim()) {
+                    values.insert(key.trim().into(), value.trim().into());
+                }
+            }
+        }
+    }
+    Ok(serde_json::Value::Object(values))
+}
+
+#[tauri::command]
+pub fn modern_core_status(state: State<'_, AppState>) -> Result<serde_json::Value, String> {
+    let cfg = util::lock_config(&state)?;
+    let mut found = false;
+    for candidate in [&cfg.game_path, &cfg.launcher_path] {
+        if candidate.is_empty() { continue; }
+        let path = std::path::Path::new(candidate);
+        let dir = if path.is_dir() { Some(path) } else { path.parent() };
+        if let Some(dir) = dir {
+            if let Ok(entries) = std::fs::read_dir(dir) {
+                found |= entries.flatten().any(|entry| {
+                    let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
+                    name.starts_with("moderncore") && name.ends_with(".asi") && entry.path().is_file()
+                });
+            }
+        }
+    }
+    Ok(serde_json::json!({ "installed": found }))
+}
+
+#[tauri::command]
+pub fn write_modern_core(state: State<'_, AppState>, data: std::collections::HashMap<String, String>) -> Result<(), String> {
+    let path = modern_core_path(&state)?;
+    for (key, value) in &data {
+        if !MODERN_CORE_KEYS.contains(&key.as_str()) || value.len() > 16 ||
+            !value.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
+            return Err("Недопустимый параметр ModernCore".into());
+        }
+    }
+    let content = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
+    let mut section = false;
+    let mut seen = std::collections::HashSet::new();
+    let mut output = String::new();
+    for line in content.split_inclusive('\n') {
+        let trimmed = line.trim().trim_start_matches('\u{feff}');
+        if trimmed.starts_with('[') { section = trimmed.eq_ignore_ascii_case("[ModernCore]"); }
+        if section {
+            if let Some((key, _)) = trimmed.split_once('=') {
+                if let Some(value) = data.get(key.trim()) {
+                    seen.insert(key.trim().to_string());
+                    let ending = if line.ends_with("\r\n") { "\r\n" } else if line.ends_with('\n') { "\n" } else { "" };
+                    output.push_str(&format!("{}={}{}", key.trim(), value, ending));
+                    continue;
+                }
+            }
+        }
+        output.push_str(line);
+    }
+    if seen.len() != data.len() { return Err("Некоторые параметры отсутствуют в INI".into()); }
+    std::fs::copy(&path, path.with_extension("ini.bak")).map_err(|e| e.to_string())?;
+    let mut tmp = tempfile::NamedTempFile::new_in(path.parent().unwrap()).map_err(|e| e.to_string())?;
+    std::io::Write::write_all(&mut tmp, output.as_bytes()).map_err(|e| e.to_string())?;
+    tmp.persist(path).map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 /// Дата бэкапа: из timestamp в имени файла (момент создания), fallback — mtime.
@@ -5675,15 +5807,18 @@ async fn download_to_temp(
     emit_install_progress(app, "dl", pct_from, message);
 
     let span = (pct_to - pct_from) as u64;
+    const LIMIT: u64 = 1024 * 1024 * 1024;
+    if total > LIMIT { return Err("Архив слишком большой".into()); }
     let mut downloaded: u64 = 0;
     let mut last_emit = std::time::Instant::now();
     loop {
         match resp.chunk().await {
             Ok(Some(chunk)) => {
                 use std::io::Write;
+                downloaded += chunk.len() as u64;
+                if downloaded > LIMIT { return Err("Архив слишком большой".into()); }
                 tmp.write_all(&chunk)
                     .map_err(|e| format!("Не удалось записать временный файл: {e}"))?;
-                downloaded += chunk.len() as u64;
                 if last_emit.elapsed() >= std::time::Duration::from_millis(200) {
                     last_emit = std::time::Instant::now();
                     let mb = downloaded as f64 / 1_048_576.0;
@@ -5758,6 +5893,9 @@ fn extract_launcher_zip(
         }
     }
 
+    let stage = tempfile::tempdir_in(&folder_real).map_err(|e| e.to_string())?;
+    let mut files = Vec::new();
+    let mut has_exe = false;
     let mut extracted = 0usize;
     let mut copied_total = 0u64;
     let mut last_progress = std::time::Instant::now();
@@ -5800,8 +5938,11 @@ fn extract_launcher_zip(
                 None => continue,
             }
         };
-        let dest = folder_real.join(&rel);
-        if !dest.starts_with(&folder_real) {
+        if rel.contains(':') || rel.starts_with('/') { return Err("Недопустимый путь".into()); }
+        let dest = stage.path().join(&rel);
+        has_exe |= is_exe && !is_preloading;
+        files.push(rel.clone());
+        if !dest.starts_with(stage.path()) {
             return Err(format!("Zip-slip обнаружен: {name}"));
         }
         if let Some(parent) = dest.parent() {
@@ -5828,6 +5969,9 @@ fn extract_launcher_zip(
                 .map_err(|e| format!("Ошибка чтения '{name}': {e}"))?;
             if n == 0 {
                 break;
+            }
+            if copied_total + copied_file + n as u64 > 2 * 1024 * 1024 * 1024 {
+                return Err("Превышен лимит распаковки".into());
             }
             dst.write_all(&buffer[..n])
                 .map_err(|e| format!("Ошибка распаковки '{name}': {e}"))?;
@@ -5872,38 +6016,50 @@ fn extract_launcher_zip(
         log::info!("extract_launcher_zip: {}", dest.display());
         extracted += 1;
     }
+    if !matches!(mode, ZipExtractMode::PreloadingOnly) && !has_exe {
+        return Err("В архиве отсутствует EXE".into());
+    }
+    publish_archive(&folder_real, stage.path(), &files)?;
     Ok(extracted)
 }
 
-/// Удаляет старые exe лаунчеров перед установкой v8: известные имена
-/// `ArizonaLauncher*.exe` и любые exe, распознанные по ресурсу версии как
-/// лаунчер Arizona со старой версией (<8). gta_sa.exe и переименованный v8
-/// не трогаются.
-fn remove_old_launcher_exes(folder: &std::path::Path) {
-    let Ok(entries) = std::fs::read_dir(folder) else {
-        return;
-    };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        let Some(name_os) = path.file_name() else {
-            continue;
-        };
-        let name = name_os.to_string_lossy().to_lowercase();
-        if !name.ends_with(".exe") || name == "gta_sa.exe" {
-            continue;
+/// Публикуем только полностью распакованные файлы. При ошибке восстанавливаем
+/// заменённые файлы в обратном порядке.
+fn publish_archive(root: &Path, stage: &Path, files: &[String]) -> Result<(), String> {
+    let backup = tempfile::tempdir_in(root).map_err(|e| e.to_string())?;
+    let mut changes = Vec::new();
+    let result = (|| -> std::io::Result<()> {
+        for (i, rel) in files.iter().enumerate() {
+            let dest = crate::game_update::engine::confined_join(root, rel)
+                .map_err(std::io::Error::other)?;
+            std::fs::create_dir_all(dest.parent().unwrap())?;
+            let old = backup.path().join(i.to_string());
+            let exists = dest.try_exists()?;
+            if exists {
+                if !dest.is_file() {
+                    return Err(std::io::Error::other("Ожидался файл"));
+                }
+                std::fs::rename(&dest, &old)?;
+            }
+            changes.push((dest.clone(), exists.then_some(old)));
+            std::fs::rename(stage.join(rel), dest)?;
         }
-        let known_old_name = name.starts_with("arizonalauncher")
-            && name != "arizonalauncher8.0_byair.exe";
-        let renamed_old_launcher =
-            util::is_arizona_launcher(&path) && util::exe_major_version(&path) < 8;
-        if !known_old_name && !renamed_old_launcher {
-            continue;
+        Ok(())
+    })();
+    if let Err(error) = result {
+        for (dest, old) in changes.into_iter().rev() {
+            let restored = match old {
+                Some(path) => std::fs::rename(path, dest),
+                None if dest.exists() => std::fs::remove_file(dest),
+                None => Ok(()),
+            };
+            if let Err(e) = restored {
+                return Err(format!("{error}. Ошибка восстановления: {e}. Копии: {}", backup.keep().display()));
+            }
         }
-        match std::fs::remove_file(&path) {
-            Ok(()) => log::info!("remove_old_launcher_exes: удалён {name}"),
-            Err(e) => log::warn!("remove_old_launcher_exes: не удалось удалить {name}: {e}"),
-        }
+        return Err(error.to_string());
     }
+    Ok(())
 }
 
 /// Папка preloading_plugins установлена (как в get_install_action): есть хоть
@@ -5944,19 +6100,10 @@ async fn launcher_install_run(
             "Скачивание архива лаунчера...",
         )
         .await?;
-        // Старые exe удаляем только теперь: обрыв сети при скачивании больше
-        // не оставляет пользователя без рабочего лаунчера. sysinfo-снапшот
-        // и sleep(1s) внутри — уводим с воркера рантайма.
-        let folder_owned = folder.to_path_buf();
-        let upgrade = install_type == "upgrade_to_v8";
-        tauri::async_runtime::spawn_blocking(move || {
-            if upgrade {
-                kill_all_launchers();
-            }
-            remove_old_launcher_exes(&folder_owned);
-        })
-        .await
-        .map_err(|e| e.to_string())?;
+        if install_type == "upgrade_to_v8" {
+            tauri::async_runtime::spawn_blocking(kill_all_launchers)
+                .await.map_err(|e| e.to_string())?;
+        }
         emit_install_progress(app, "extract", 82, "Распаковка архива...");
         let mode = if install_type == "choose_version" {
             ZipExtractMode::All
@@ -6466,8 +6613,13 @@ pub fn install_lua_file(
         return util::fail_message(e);
     }
     use base64::Engine;
-    let content = match base64::engine::general_purpose::STANDARD.decode(content_b64.trim()) {
-        Ok(b) => b,
+    let encoded = content_b64.trim();
+    if encoded.len() as u64 > MAX_SCRIPT_BYTES.div_ceil(3) * 4 {
+        return util::fail_message("Скрипт слишком большой");
+    }
+    let content = match base64::engine::general_purpose::STANDARD.decode(encoded) {
+        Ok(b) if b.len() as u64 <= MAX_SCRIPT_BYTES => b,
+        Ok(_) => return util::fail_message("Скрипт слишком большой"),
         Err(e) => return util::fail_message(format!("Некорректный base64: {e}")),
     };
     let dest = dir.join(name);
@@ -6674,6 +6826,7 @@ fn extract_lib_zip(bytes: &[u8], lib_dir: &std::path::Path) -> Result<Vec<String
     if archive.len() > MAX_ENTRIES {
         return Err(format!("Слишком много файлов в архиве: {}", archive.len()));
     }
+    let stage = tempfile::tempdir_in(lib_dir).map_err(|e| e.to_string())?;
     let mut written: Vec<String> = Vec::new();
     let mut total: u64 = 0;
     for i in 0..archive.len() {
@@ -6704,7 +6857,8 @@ fn extract_lib_zip(bytes: &[u8], lib_dir: &std::path::Path) -> Result<Vec<String
         if rel.is_empty() || rel.ends_with('/') {
             continue;
         }
-        let dest = lib_dir.join(rel);
+        if rel.starts_with('/') || rel.contains(':') { return Err("Недопустимый путь".into()); }
+        let dest = stage.path().join(rel);
         if let Some(parent) = dest.parent() {
             std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
         }
@@ -6716,6 +6870,7 @@ fn extract_lib_zip(bytes: &[u8], lib_dir: &std::path::Path) -> Result<Vec<String
     if written.is_empty() {
         return Err("В архиве нет файлов".to_string());
     }
+    publish_archive(lib_dir, stage.path(), &written)?;
     Ok(written)
 }
 
@@ -6857,13 +7012,17 @@ pub fn uninstall_library(
             }
         }
     }
-    // 3) Папка-библиотека (набор файлов)
-    let plain_dir = lib_dir.join(name);
-    if plain_dir.is_dir() {
-        if let Err(e) = std::fs::remove_dir_all(&plain_dir) {
-            return util::fail_message(e.to_string());
+    // Удаляем только файлы, которые сканер относит к этой библиотеке.
+    let folder = lib_dir.join(name);
+    if folder.is_dir() {
+        for file in ["init.lua", "init.luac", &format!("{name}.lua"), &format!("{name}.luac")] {
+            let path = folder.join(file);
+            if path.is_file() {
+                std::fs::remove_file(path).map_err(|e| e.to_string())?;
+                deleted.push(format!("{name}/{file}"));
+            }
         }
-        deleted.push(format!("{name}/"));
+        let _ = std::fs::remove_dir(&folder);
     }
     if deleted.is_empty() {
         return util::fail_message(format!("Библиотека не найдена: {name}"));

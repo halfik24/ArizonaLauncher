@@ -13,47 +13,9 @@ use super::manifest;
 use super::state;
 use super::verify::{self, Action, Plan};
 
-/// Commit a downloaded file only after its integrity check passed. Keep the
-/// previous destination recoverable if replacing it fails (Windows cannot
-/// rename over an existing file).
 fn commit_download(staged: &Path, dest: &Path) -> anyhow::Result<()> {
-    let backup = dest.with_file_name(format!(
-        "{}.previous-download",
-        dest.file_name().and_then(|n| n.to_str()).unwrap_or("download")
-    ));
-    if backup.exists() {
-        // На месте файла из манифеста мог оказаться КАТАЛОГ (кривая
-        // распаковка и пр.): remove_file над ним падает — раньше мусорный
-        // <file>.previous-download оставался навсегда и валил следующие
-        // прогоны (аудит Б3)
-        if backup.is_dir() {
-            fs::remove_dir_all(&backup)
-                .with_context(|| format!("удаление старой копии-каталога {}", backup.display()))?;
-        } else {
-            fs::remove_file(&backup)
-                .with_context(|| format!("удаление старой копии {}", backup.display()))?;
-        }
-    }
-    let had_destination = dest.exists();
-    if had_destination {
-        fs::rename(dest, &backup).with_context(|| format!("сохранение прежнего файла {}", dest.display()))?;
-    }
-    if let Err(error) = fs::rename(staged, dest) {
-        if had_destination {
-            let _ = fs::rename(&backup, dest);
-        }
-        return Err(error).with_context(|| format!("переименование проверенной загрузки в {}", dest.display()));
-    }
-    if had_destination {
-        // См. выше: на месте файла мог быть каталог — remove_file молча
-        // падал и оставлял мусор
-        if backup.is_dir() {
-            fs::remove_dir_all(&backup).ok();
-        } else {
-            fs::remove_file(&backup).ok();
-        }
-    }
-    Ok(())
+    fs::rename(staged, dest)
+        .with_context(|| format!("Замена файла {}", dest.display()))
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -120,7 +82,7 @@ pub fn gb(b: u64) -> f64 {
 /// (`\\`), префиксы дисков (`C:`) и любые компоненты `..` после нормализации
 /// сепараторов; итог обязан остаться внутри корня (`starts_with` сравнивает
 /// компоненты, а не подстроки).
-fn confined_join(root: &Path, rel: &str) -> anyhow::Result<PathBuf> {
+pub(crate) fn confined_join(root: &Path, rel: &str) -> anyhow::Result<PathBuf> {
     let norm = rel.replace('\\', "/");
     if norm.starts_with('/') {
         bail!("недопустимый путь в манифесте: {rel}");
@@ -133,6 +95,20 @@ fn confined_join(root: &Path, rel: &str) -> anyhow::Result<PathBuf> {
     let path = root.join(&norm);
     if !path.starts_with(root) {
         bail!("путь выходит за пределы папки игры: {rel}");
+    }
+    let mut current = root.to_path_buf();
+    for component in Path::new(&norm).components() {
+        current.push(component);
+        match fs::symlink_metadata(&current) {
+            Ok(meta) => {
+                use std::os::windows::fs::MetadataExt;
+                if meta.file_attributes() & 0x400 != 0 {
+                    bail!("Ссылка в пути: {}", current.display());
+                }
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => break,
+            Err(e) => return Err(e.into()),
+        }
     }
     Ok(path)
 }
@@ -149,6 +125,9 @@ pub async fn build_plan(
     let root =
         downloader::fetch_manifest(http, &job.cdn_main, &job.cdn_reserve, &log, cancel).await?;
     let flat = manifest::flatten(&root, job.future);
+    for entry in &flat.entries {
+        confined_join(&job.target, &entry.rel)?;
+    }
     log(format!(
         "В манифесте: {} файлов ({:.3} GB), variant={}, пропущено variant-узлов: {}, res-записей: {} (учтутся только при починке)",
         flat.files,
@@ -338,6 +317,9 @@ pub async fn run(
                     "{}.verified-download",
                     path.file_name().and_then(|n| n.to_str()).unwrap_or("download")
                 ));
+                if fs::symlink_metadata(&staged_path).is_ok() {
+                    fs::remove_file(&staged_path)?;
+                }
                 let mut cdn_results = Vec::new();
                 for (label, cdn) in [
                     ("основном", &job.cdn_main),
@@ -369,6 +351,13 @@ pub async fn run(
                             log(format!("не взялось с {label} CDN ({rel}): {e:#}"));
                         }
                         Ok(downloaded_bytes) => {
+                            if downloaded_bytes != item.entry.size {
+                                let result = format!("{label} CDN: размер {downloaded_bytes} из {} байт", item.entry.size);
+                                log(format!("{rel}: {result}"));
+                                cdn_results.push(result);
+                                fs::remove_file(&staged_path).ok();
+                                continue;
+                            }
                             if item.entry.hash.is_empty() {
                                 commit_download(&staged_path, &path)?;
                                 via = Some(label);
@@ -397,7 +386,7 @@ pub async fn run(
                                 cancelled = true;
                                 break 'act;
                             }
-                            if h == item.entry.hash && downloaded_bytes == item.entry.size {
+                            if h == item.entry.hash {
                                 commit_download(&staged_path, &path)?;
                                 via = Some(label);
                                 break;

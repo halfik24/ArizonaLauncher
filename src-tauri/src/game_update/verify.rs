@@ -76,7 +76,7 @@ pub fn plan(
         if e.res && !repair {
             continue;
         }
-        let path = target.join(&e.rel);
+        let Ok(path) = super::engine::confined_join(target, &e.rel) else { continue };
 
         match e.kind {
             Kind::Dir => {
@@ -312,10 +312,8 @@ pub fn md5_file_blocking_if(
 pub fn access_test(target: &Path) -> anyhow::Result<()> {
     fs::create_dir_all(target)
         .map_err(|e| anyhow::anyhow!("не удалось создать {}: {e}", target.display()))?;
-    let probe = target.join(".__az_write_test");
-    fs::write(&probe, b"writable?")
+    tempfile::NamedTempFile::new_in(target)
         .map_err(|e| anyhow::anyhow!("нет прав на запись в {}: {e}", target.display()))?;
-    let _ = fs::remove_file(&probe);
     Ok(())
 }
 

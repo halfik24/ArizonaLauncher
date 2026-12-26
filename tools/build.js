@@ -24,7 +24,7 @@ const ROOT = path.resolve(__dirname, '..');
 const SET_VERSION = path.join(__dirname, 'set-version.js');
 const CONF = path.join(ROOT, 'src-tauri', 'tauri.conf.json');
 // База должна совпадать с BASE в set-version.js (там основная точка правды).
-const BASE = '2.0.0';
+const BASE = '2.0.1';
 
 /** Запуск node-скрипта; падение сборки не должно мешать восстановлению версии. */
 function node(scriptArgs) {

@@ -153,6 +153,10 @@ pub async fn download_to(
             .with_context(|| format!("создание папки {}", parent.display()))?;
     }
     let tmp = part_path(dest);
+    if let Ok(meta) = fs::symlink_metadata(&tmp) {
+        use std::os::windows::fs::MetadataExt;
+        if meta.file_attributes() & 0x400 != 0 { bail!("Ссылка вместо временного файла"); }
+    }
 
     // Докачка с места обрыва: если .part уже есть — просим Range и
     // дописываем хвост; сервер проигнорировал (200) или битый Range (416) —
@@ -181,7 +185,22 @@ pub async fn download_to(
             _ = wait_until_cancelled(cancel) => bail!("отменено"),
         };
         let st = r.status().as_u16();
-        if st == 206 && existing > 0 {
+        if st == 206 {
+            let range = r.headers().get(reqwest::header::CONTENT_RANGE)
+                .and_then(|v| v.to_str().ok())
+                .and_then(|v| v.strip_prefix("bytes "))
+                .and_then(|v| v.split_once('/'))
+                .and_then(|(span, size)| {
+                    let (start, end) = span.split_once('-')?;
+                    Some((start.parse::<u64>().ok()?, end.parse::<u64>().ok()?, size.parse::<u64>().ok()?))
+                });
+            let valid = range.is_some_and(|(start, end, size)| {
+                start == existing && end >= start && end.checked_add(1) == Some(size)
+                    && r.content_length().is_none_or(|len| len == size - start)
+            });
+            if !want_range || !valid {
+                bail!("Некорректный Content-Range для {url}");
+            }
             break (r, existing, true);
         }
         if st == 416 && existing > 0 {
@@ -281,9 +300,6 @@ pub async fn download_to(
     f.flush().context("flush")?;
     drop(f);
 
-    if dest.exists() {
-        fs::remove_file(dest).ok();
-    }
     fs::rename(&tmp, dest).with_context(|| format!("переименование в {}", dest.display()))?;
     Ok(total)
 }

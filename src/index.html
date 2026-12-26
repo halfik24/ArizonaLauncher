@@ -989,6 +989,75 @@
 
         /* right-panel slide-out is handled by the drawer system — see .right-panel.open */
 
+        #modernFields { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+        #modernFields .patch-category { flex-shrink: 0; }
+        .modern-intro { font-size: 11px; line-height: 1.5; color: rgba(255,255,255,.55); }
+        .modern-input { width: 90px; box-sizing: border-box; }
+        .modern-switch-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+        .modern-switch-input:focus-visible + .s-toggle { outline: 2px solid white; outline-offset: 3px; }
+        #modernMessage { font-size: 11px; color: rgba(255,255,255,.65); margin: 0; }
+        #modernSave { flex-shrink: 0; }
+        .modern-notice { padding: 14px 16px; border: 1px solid rgba(255,190,85,.3); border-radius: 12px; background: rgba(255,185,75,.08); font-family: 'Montserrat Alternates', sans-serif; }
+        .modern-notice[hidden] { display: none; }
+        .modern-notice strong, .modern-notice span { display: block; }
+        .modern-notice strong { font-size: 12px; color: #ffd59b; }
+        .modern-notice span { margin-top: 5px; font-size: 11px; line-height: 1.5; color: rgba(255,255,255,.7); }
+        .modern-row-description { margin-top: 3px; max-width: 470px; }
+        #modernTab select.modern-input {
+            box-sizing: border-box;
+            width: 180px;
+            max-width: 100%;
+            height: 32px;
+            padding: 0 34px 0 12px;
+            line-height: 30px;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23c9cbd2' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 11px center;
+            color: white;
+            background: rgb(var(--surface-rgb));
+            color-scheme: dark;
+            font-family: 'Montserrat Alternates', sans-serif;
+            font-size: 11px;
+            text-align: left;
+        }
+        #modernTab .patch-row-control:has(select) { flex: 0 0 180px; min-width: 0; }
+        #modernTab .patch-row-control select { width: 100%; }
+        #modernTab select.modern-input {
+            cursor: pointer;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,.12);
+            padding: 0 34px 0 12px;
+        }
+        #modernTab select.modern-input:hover,
+        #modernTab select.modern-input:focus {
+            border-color: rgba(var(--accent2-rgb), .6);
+        }
+        @supports (appearance: base-select) {
+            #modernTab select.modern-input,
+            #modernTab select.modern-input::picker(select) {
+                appearance: none;
+                color: white;
+                background: rgb(var(--surface-rgb));
+                font: 11px 'Montserrat Alternates', sans-serif;
+            }
+            #modernTab select.modern-input::picker(select) {
+                margin: 5px 0;
+                padding: 4px;
+                border: 1px solid rgba(255,255,255,.14);
+                border-radius: 10px;
+                box-shadow: 0 8px 24px rgba(0,0,0,.4);
+            }
+            #modernTab select.modern-input option {
+                cursor: pointer;
+                padding: 9px 10px;
+                border-radius: 6px;
+            }
+            #modernTab select.modern-input option:checked { background: rgba(var(--accent2-rgb), .18); }
+            #modernTab select.modern-input option:hover,
+            #modernTab select.modern-input option:focus { background: rgba(255,255,255,.1); }
+        }
         /* ── Launch overlay ── */
         .launch-screen {
             position: absolute;
@@ -1088,6 +1157,13 @@
             color: var(--text-color);
             /* без жёсткой тени 2px 2px 4px — стекло панели достаточно тёмное */
             margin-bottom: 4px;
+        }
+
+        #mainMenuTitle {
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .subtitle {
@@ -2442,6 +2518,74 @@
         .ep-lua-item input:not(:checked) + .s-toggle { opacity: 0.4; }
         .ep-lua-item input:checked ~ .s-toggle { background: rgba(var(--accent2-rgb), 0.55); border-color: rgba(var(--accent2-rgb), 0.44); }
         .ep-lua-item input:checked ~ .s-toggle::after { background: white; transform: translateX(16px); }
+
+        #editProfileOverlay .cre-modal {
+            width: min(720px, 94vw);
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            border-radius: 22px;
+            background: linear-gradient(135deg, rgba(var(--accent2-rgb), .09), transparent 55%),
+                        rgb(var(--surface-rgb));
+            border: 1px solid #ffffff20;
+            overflow: hidden;
+            font-family: 'Montserrat Alternates', sans-serif;
+        }
+        #editProfileOverlay .cre-header,
+        #editProfileOverlay .cre-footer { padding: 16px 22px; background: #00000018; }
+        #editProfileOverlay .cre-title { font-size: 17px; font-weight: 600; }
+        #editProfileOverlay .cre-body > div > div {
+            padding: 16px;
+            border-radius: 15px;
+            background: #ffffff06;
+            border: 1px solid #ffffff10;
+        }
+        #editProfileOverlay .ep-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: none;
+            letter-spacing: 0;
+            color: #fff;
+            margin-bottom: 14px;
+        }
+        #editProfileOverlay .ep-section-title svg { width: 17px; height: 17px; color: var(--accent2); }
+        #editProfileOverlay .ep-label { color: #ffffffb8; font-size: 12px; margin-bottom: 6px; }
+        #editProfileOverlay .cso-field-input {
+            font: 500 13px 'Montserrat Alternates', sans-serif;
+            height: 40px;
+            background: #00000024;
+            border-radius: 10px;
+        }
+        #editProfileOverlay .cso-field-input:focus {
+            outline: 2px solid rgba(var(--accent2-rgb), .65);
+        }
+        #editProfileOverlay .ep-fields, #editProfileOverlay .ep-launch-grid, #epLuaList {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+            gap: 8px 12px;
+        }
+        #editProfileOverlay :is(.ep-toggle, .ep-lua-item) {
+            flex-direction: row-reverse;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #00000018;
+            border: 1px solid transparent;
+            color: #ffffffcc;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+        #editProfileOverlay label:has(input:checked) {
+            background: rgba(var(--accent2-rgb), .12);
+            border-color: rgba(var(--accent2-rgb), .26);
+            color: white;
+        }
+        #editProfileOverlay label:has(input[type=checkbox]):hover { border-color: #ffffff40; }
+        #editProfileOverlay input[type=checkbox] { display: block; position: absolute; opacity: 0; width: 1px; }
+        #editProfileOverlay label:focus-within { outline: 2px solid white; }
+        #editProfileOverlay .cre-footer { justify-content: flex-end; border-top: 1px solid #ffffff12; }
+        #editProfileOverlay .cre-footer .s-btn { flex: 0 1 150px; border-radius: 11px; }
+        #editProfileOverlay .cre-footer .primary { background: #edf0f6; color: #151721; font-weight: 700; }
 
         /* Переопределяем s-toggle внутри cre-row */
         .cre-row .s-toggle { flex-shrink: 0; }
@@ -4524,12 +4668,9 @@
         #launcherTab .font-controls #fontSearch { box-sizing: border-box; height: 36px; flex: none; }
         #launcherTab .font-preview { color: rgba(255,255,255,.7); font-size: 12px; line-height: 1.5; }
         #launcherTab .font-list { display: flex; flex-direction: column; gap: 5px; max-height: 240px; overflow-y: auto; }
-        #launcherTab .font-list { color-scheme: dark; scrollbar-color: rgba(220,220,220,.45) rgba(25,25,25,.45); scrollbar-width: thin; }
-        #launcherTab .font-list::-webkit-scrollbar { width: 6px; }
-        #launcherTab .font-list::-webkit-scrollbar-track { background: rgba(25,25,25,.45); border-radius: 6px; }
-        #launcherTab .font-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,.3); border-radius: 6px; }
-        #launcherTab .font-list::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-        #launcherTab .font-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 9px 10px; text-align: left; color: #eee; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09); border-radius: 8px; cursor: pointer; }
+        #launcherTab .font-list { scrollbar-width: none; }
+        #launcherTab .font-list::-webkit-scrollbar { display: none; }
+        #launcherTab .font-option { display: flex; flex-shrink: 0; box-sizing: border-box; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 9px 10px; text-align: left; color: #eee; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.09); border-radius: 8px; cursor: pointer; }
         #launcherTab .font-option:hover { background: rgba(255,255,255,.09); }
         #launcherTab .font-option[hidden], #launcherTab #fontSearchEmpty[hidden] { display: none; }
         #launcherTab .font-option.active { background: rgba(var(--accent2-rgb), .24); border-color: rgba(var(--accent2-rgb), .7); }
@@ -4727,8 +4868,12 @@
         }
 
         /* Модальное окно выбора папки */
+        .folder-modal::backdrop { background: transparent; }
         .folder-modal {
             display: none;
+            margin: 0;
+            inset: 50% auto auto 50%;
+            color: inherit;
             position: fixed;
             top: 50%;
             left: 50%;
@@ -5075,10 +5220,19 @@
         }
 
         /* Светлый динамический акцент (обои) — текст кнопок становится тёмным */
+        html.accent-light .start-btn:not(.start-btn-loading),
+        html.accent-light .save-btn,
+        html.accent-light .fl-btn-next,
+        html.accent-light .fl-lm-check,
+        html.accent-light .fl-wp-check,
         html.accent-light .mods-install-btn,
         html.accent-light .ml-card-install-btn,
         html.accent-light .lib-card-btn.primary {
             color: rgba(12, 14, 18, 0.92);
+        }
+        html.accent-light .start-btn-loading::after {
+            border-color: rgba(12, 14, 18, 0.3);
+            border-top-color: #0c0e12;
         }
         html.accent-light .mods-install-btn svg,
         html.accent-light .ml-card-install-btn svg,
@@ -6795,6 +6949,8 @@
             transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
         }
 
+        .cs-trigger[hidden] { display: none; }
+        .cs-trigger:disabled { cursor: wait; }
         .cs-trigger:hover {
             background: rgba(255, 255, 255, 0.12);
             border-color: rgba(255, 255, 255, 0.28);
@@ -7248,7 +7404,7 @@
             left: 50%;
             transform: translateX(-50%);
             min-width: 260px;
-            background: rgba(14, 16, 24, 0.96);
+            background: rgba(14, 16, 24, 0.88);
             border: 1px solid rgba(255,255,255,0.08);
             border-radius: 16px;
             box-shadow: 0 24px 80px rgba(0,0,0,0.75);
@@ -7256,14 +7412,23 @@
             display: flex;
             flex-direction: column;
             gap: 3px;
-            backdrop-filter: blur(28px) saturate(1.4);
-            -webkit-backdrop-filter: blur(28px) saturate(1.4);
+
             max-height: 420px;
             overflow-y: auto;
             opacity: 0;
             transform: translateX(-50%) translateY(-6px) scale(0.95);
             transition: opacity 0.22s cubic-bezier(0.4,0,0.2,1), transform 0.22s cubic-bezier(0.34,1.1,0.64,1);
             pointer-events: none;
+        }
+
+        #phBaked {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            border-radius: inherit;
         }
 
         .ph-dropdown.show {
@@ -7545,7 +7710,7 @@
             position: fixed;
             top: 0;
             left: 0;
-            z-index: 9000;
+            z-index: 2; /* Между фоном окна и .interface */
             pointer-events: none;
         }
         html.winter-snow #winterSnow { display: block; }
@@ -7658,6 +7823,13 @@
             align-items: center;
             justify-content: center;
         }
+        .fl-overlay.greeting-only { background: rgb(var(--surface-rgb)); }
+        .fl-overlay.greeting-only .fl-modal { width: 100%; height: 100%; max-height: none; background: transparent; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; }
+        .fl-overlay.greeting-only .fl-top-bar { display: none; }
+        .fl-overlay.greeting-only .fl-body { display: flex; align-items: center; justify-content: center; padding: 24px; }
+        .fl-overlay.greeting-only .fl-footer { justify-content: center; padding: 24px 24px 48px; border: 0; }
+        .fl-overlay.greeting-only .fl-btn-next { flex: 0 1 240px; }
+        .fl-overlay.greeting-only .fl-greeting { width: min(440px, 75vw); }
         .fl-overlay.open { display: flex; }
         .fl-overlay.closing { animation: overlayFadeOut 0.25s ease forwards; }
         .fl-overlay.closing .fl-modal { animation: creOut 0.25s cubic-bezier(0.4, 0, 1, 1) forwards; }
@@ -7679,6 +7851,48 @@
             max-height: 90vh;
         }
 
+        /* Единый экран первоначальной настройки */
+        .fl-overlay { background: rgba(var(--surface-rgb), .35); isolation: isolate; }
+        .fl-overlay > canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .fl-overlay .fl-modal { position: relative; z-index: 1; }
+        .fl-overlay.greeting-only { background: rgba(var(--surface-rgb), .35); }
+        .fl-overlay .fl-modal { width: 100%; height: 100%; max-height: none; background: transparent; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; }
+        .fl-overlay .fl-top-bar { width: min(660px, calc(100% - 48px)); box-sizing: border-box; margin: 0 auto; padding: 26px 0 16px; border: 0; }
+        .fl-overlay .fl-body { width: min(660px, calc(100% - 48px)); box-sizing: border-box; margin: 0 auto; padding: 28px 0; }
+        .fl-overlay .fl-body.fl-wallpaper-step { display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+        .fl-wallpaper-step .fl-wallpaper-intro { flex-shrink: 0; }
+        .fl-wallpaper-step .fl-wp-grid { flex: 1 1 auto; min-height: 0; max-height: none; align-content: start; }
+        .fl-wallpaper-step .fl-wp-grid::-webkit-scrollbar { width: 4px; }
+        .fl-wallpaper-step .fl-wp-grid::-webkit-scrollbar-thumb { background: rgba(255,255,255,.25); border-radius: 4px; }
+        .fl-overlay .fl-footer { width: min(660px, calc(100% - 48px)); box-sizing: border-box; margin: 0 auto; padding: 20px 0 36px; border: 0; }
+        .fl-overlay.greeting-only .fl-top-bar { display: none; }
+        .fl-overlay.greeting-only .fl-body { width: 100%; display: flex; align-items: center; justify-content: center; }
+        .fl-overlay.greeting-only .fl-footer { justify-content: center; }
+        .fl-overlay.greeting-only .fl-body {
+            position: absolute;
+            inset: 0;
+            height: 100%;
+            box-sizing: border-box;
+            pointer-events: none;
+        }
+        .fl-overlay.greeting-only .fl-footer {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .fl-overlay.greeting-only .fl-welcome { padding: 0; }
+        .fl-game-title, .fl-features-title { font-size: 23px; margin-bottom: 20px; }
+        .fl-game-card, .fl-lm-card, .fl-feature-card { background: rgba(var(--surface-rgb), .38); border-color: rgba(255,255,255,.13); }
+        #flBaked { filter: brightness(.48); }
+        .fl-game-intro { text-align: center; padding: 18px 0 24px; font-family: 'Montserrat Alternates', sans-serif; }
+        .fl-game-symbol { width: 58px; height: 58px; display: grid; place-items: center; margin: 0 auto 18px; border-radius: 18px; background: rgba(var(--accent-rgb), .18); color: rgb(var(--accent-rgb)); }
+        .fl-game-symbol svg { width: 28px; height: 28px; }
+        .fl-game-intro h1 { margin: 0; font-size: 25px; color: white; }
+        .fl-game-intro p { margin: 10px auto 0; max-width: 440px; font-size: 12px; line-height: 1.6; color: rgba(255,255,255,.7); }
+        .fl-game-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+        .fl-game-actions .fl-manual-btn, .fl-game-actions .fl-install-btn { flex: 1 1 180px; margin: 0; }
+        .fl-game-actions .fl-game-primary { background: rgba(var(--accent-rgb), .24); border-color: rgba(var(--accent-rgb), .45); color: white; }
         /* Top bar: dots + skip */
         .fl-top-bar {
             display: flex;
@@ -7771,6 +7985,23 @@
             align-items: center; text-align: center; gap: 10px;
             padding: 20px 0 8px;
         }
+        .fl-greeting {
+            width: min(320px, 100%);
+            height: auto;
+            overflow: visible;
+            color: rgba(var(--accent-rgb), .95);
+        }
+        .fl-greeting path { stroke-dasharray: 1.01 1.01; animation: flGreetingWrite 6s linear infinite; }
+        @keyframes flGreetingWrite {
+            0% { stroke-dashoffset: 1.01; opacity: 0; }
+            3% { opacity: 1; }
+            9% { stroke-dashoffset: .86; }
+            48% { stroke-dashoffset: .08; }
+            54%, 85% { stroke-dashoffset: 0; opacity: 1; }
+            97%, 100% { stroke-dashoffset: 0; opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) { .fl-greeting path { animation: none; stroke-dashoffset: 0; } }
+        html.anim-off .fl-greeting path, html.perf-low .fl-greeting path { animation: none; stroke-dashoffset: 0; }
         .fl-welcome-logo {
             width: 66px; height: 66px;
             border-radius: 18px;
@@ -8018,6 +8249,14 @@
             line-height: 1.45;
         }
 
+        .fl-lm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .fl-lm-card { position: relative; min-height: 155px; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 18px; font: inherit; color: inherit; background: rgba(var(--surface-rgb), .48); }
+        .fl-lm-card:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+        .fl-lm-card-name { font-size: 13px; }
+        .fl-lm-card-desc { margin-top: 6px; font-size: 11px; line-height: 1.5; }
+        .fl-lm-check { position: absolute; right: 16px; top: 16px; }
+        .fl-lm-hint { margin-top: 16px; text-align: center; line-height: 1.6; }
+        @media (max-width: 520px) { .fl-lm-grid { grid-template-columns: 1fr; } .fl-lm-card { min-height: 0; } }
         /* Step 3: Wallpapers */
         .fl-wp-hint {
             font-family: 'Montserrat Alternates', sans-serif;
@@ -8076,6 +8315,10 @@
             border-color: rgba(var(--accent-rgb), 0.95);
             box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.25), 0 8px 18px rgba(0,0,0,0.3);
         }
+        .fl-wallpaper-intro { padding-top: 6px; padding-bottom: 22px; }
+        .fl-wp-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; max-height: 270px; padding: 3px 6px 10px 3px; }
+        .fl-wp-thumb { box-sizing: border-box; }
+        .fl-wp-card { animation: none; }
         .fl-wp-none { color: rgba(255,255,255,0.3); font-size: 20px; }
         .fl-wp-custom { font-size: 20px; border: 1px dashed rgba(255,255,255,0.2); background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.5); }
         /* Галочка в углу — не заливает всю картинку */
@@ -8559,6 +8802,10 @@
                             </div>
                             <svg class="cs-arrow" id="csArrow" viewBox="0 0 24 24" fill="white"><path d="M7 10l5 5 5-5z"/></svg>
                         </div>
+                        <button type="button" class="cs-trigger" id="csRetry" onclick="loadServers()" hidden>
+                            <span class="cs-trigger-name">Серверы недоступны</span>
+                            <span class="cs-trigger-name">Повторить</span>
+                        </button>
                         <div class="cs-dropdown" id="csDropdown"></div>
                     </div>
                     <!-- Скрытый select для совместимости -->
@@ -8676,7 +8923,10 @@
             <!-- Левый сайдбар -->
             <div class="settings-nav" id="mainSettingsNav">
                 <div class="settings-nav-title">Настройки</div>
-                <button id="tabBtnPatches" class="settings-nav-item active" role="tab" aria-selected="true" onclick="switchTab('patches')">
+                <button id="tabBtnModern" class="settings-nav-item" role="tab" aria-selected="false" onclick="switchTab('modern')">
+                    <span class="snav-icon"><i data-lucide="cpu"></i></span> ModernCore
+                </button>
+                <button id="tabBtnPatches" class="settings-nav-item settings-nav-hidden" role="tab" aria-selected="false" onclick="switchTab('patches')">
                     <span class="snav-icon"><i data-lucide="shield"></i></span> Патчи
                 </button>
                 <button id="tabBtnLaunch" class="settings-nav-item" role="tab" aria-selected="false" onclick="switchTab('launch')">
@@ -8728,7 +8978,14 @@
                 </div>
 
                 <!-- Патчи -->
-                <div id="patchesTab" class="settings-tab-content active">
+                <div id="modernTab" class="settings-tab-content">
+                    <div class="modern-intro">Настройки ModernCore для выбранной игры. Некоторые изменения применяются после перезапуска игры.</div>
+                    <div id="modernMissing" class="modern-notice" hidden><strong>ModernCore не найден</strong><span>Файл плагина .asi не найден рядом с игрой или лаунчером. Источник установки будет добавлен позже.</span></div>
+                    <div id="modernFields"></div>
+                    <p id="modernMessage" role="status"></p>
+                    <button class="save-btn" id="modernSave" onclick="saveModernCore()" disabled>Сохранить ModernCore</button>
+                </div>
+                <div id="patchesTab" class="settings-tab-content">
                     <!-- Статус патчей (баннер) -->
                     <div id="patchStatusAlert" style="display:none; padding:12px 14px; border-radius:8px; border-left:4px solid; background:rgba(255,255,255,0.03); margin-bottom:12px; flex-shrink:0;">
                         <div style="display:flex; align-items:flex-start; gap:10px;">
@@ -8807,8 +9064,7 @@
                             </label>
 
                         </div>
-                        <div class="lm-hint">Нативный запуск — напрямую через gta_sa.exe.
-                            Плагины из preloading_plugins работают только с Air.</div>
+                        <div class="lm-hint">Нативный запуск — напрямую через gta_sa.exe.</div>
                     </section>
 
                     <!-- Установка Air: показывается только когда выбран Air,
@@ -8916,7 +9172,7 @@
                                 <span class="lp-check"><i data-lucide="check" stroke-width="3"></i></span>
                             </label>
 
-                            <label class="launch-item" id="v7_treesNew" style="display:none; grid-column:1/-1;">
+                            <label class="launch-item" id="v7_treesNew" style="display:none;">
                                 <input type="checkbox" id="treesNewCheck" onchange="onVulkanIncompatChange('treesNewWarn', this.checked)">
                                 <span class="lp-ico"><i data-lucide="tree-pine"></i></span>
                                 <span class="launch-item-text">
@@ -8930,7 +9186,7 @@
                                 <span class="lp-check"><i data-lucide="check" stroke-width="3"></i></span>
                             </label>
 
-                            <label class="launch-item" style="grid-column:1/-1;">
+                            <label class="launch-item">
                                 <input type="checkbox" id="seasonsCheck">
                                 <span class="lp-ico"><i data-lucide="sun"></i></span>
                                 <span class="launch-item-text">
@@ -9754,7 +10010,7 @@
         </div>
 
         <!-- Модальное окно выбора действия с папкой -->
-        <div class="folder-modal" id="folderModal" role="dialog" aria-modal="true" aria-labelledby="folderModalTitle">
+        <dialog class="folder-modal" id="folderModal" aria-labelledby="folderModalTitle">
             <div class="folder-modal-header">
                 <div class="folder-modal-title" id="folderModalTitle">Управление папками</div>
                 <button class="close-btn" onclick="closeFolderModal()" aria-label="Закрыть">×</button>
@@ -9765,7 +10021,7 @@
             <button class="folder-option-btn" onclick="openGameFolder()">
                 <i data-lucide="folder"></i> Открыть папку игры
             </button>
-        </div>
+        </dialog>
         <!-- Модальное окно модов (на весь экран) -->
         <div class="mods-modal" id="modsModal" role="dialog" aria-modal="true" aria-labelledby="modsModalTitle">
             <!-- Запечённый фон-блюр (идея №1): под контентом на время
@@ -9781,7 +10037,7 @@
 
             <div class="mods-modal-tabs" role="tablist">
                 <button class="mods-tab active" role="tab" aria-selected="true" onclick="switchModsTab('moonloader')"><i data-lucide="moon"></i> Moonloader</button>
-                <button class="mods-tab" role="tab" aria-selected="false" onclick="switchModsTab('patches')"><i data-lucide="shield"></i> ArizonaPatches</button>
+                <button class="mods-tab" style="display:none" role="tab" aria-selected="false" onclick="switchModsTab('patches')"><i data-lucide="shield"></i> ArizonaPatches</button>
                 <button class="mods-tab" role="tab" aria-selected="false" onclick="switchModsTab('other')"><i data-lucide="package"></i> Другие моды</button>
                 <button class="mods-tab" role="tab" aria-selected="false" onclick="switchModsTab('azmod')"><i data-lucide="gamepad-2"></i> Из Аризоны</button>
             </div>
@@ -10170,8 +10426,8 @@
         </div>
 
         <!-- Edit Profile Modal -->
-        <div class="cre-overlay" id="editProfileOverlay" role="dialog" aria-modal="true" aria-labelledby="editProfileTitle" onclick="if(event.target===this)closeEditProfile()">
-            <div class="cre-modal" style="width:min(580px,95vw);max-height:85vh;display:flex;flex-direction:column;">
+        <div class="cre-overlay" id="editProfileOverlay" role="dialog" aria-modal="true" aria-labelledby="editProfileTitle">
+            <div class="cre-modal">
                 <div class="cre-header">
                     <div class="cre-title" id="editProfileTitle"><i data-lucide="pencil"></i> Редактировать профиль</div>
                     <button class="close-btn" onclick="closeEditProfile()" aria-label="Закрыть">×</button>
@@ -10181,13 +10437,13 @@
                         <!-- Основное -->
                         <div>
                             <div class="ep-section-title"><i data-lucide="user"></i> Основное</div>
-                            <div style="display:flex;flex-direction:column;gap:12px;">
+                            <div class="ep-fields">
                                 <div>
-                                    <label class="ep-label">Название</label>
+                                    <label class="ep-label" for="editProfileName">Название</label>
                                     <input type="text" id="editProfileName" class="cso-field-input" style="width:100%;" placeholder="Имя профиля">
                                 </div>
                                 <div>
-                                    <label class="ep-label">Никнейм</label>
+                                    <label class="ep-label" for="editProfileNickname">Никнейм</label>
                                     <input type="text" id="editProfileNickname" class="cso-field-input" style="width:100%;" placeholder="Игровой ник (необязательно)">
                                 </div>
                             </div>
@@ -10240,21 +10496,11 @@
                         <!-- Lua скрипты -->
                         <div>
                             <div class="ep-section-title"><i data-lucide="code"></i> Lua скрипты</div>
-                            <div id="epLuaList" style="display:flex;flex-direction:column;gap:4px;">
+                            <div id="epLuaList">
                                 <div style="font-family:'Montserrat Alternates';font-size:11px;color:rgba(255,255,255,0.25);padding:8px 0;">Загрузка...</div>
                             </div>
                         </div>
 
-                        <!-- Патчи -->
-                        <div>
-                            <div class="ep-section-title"><i data-lucide="puzzle"></i> Патчи</div>
-                            <div style="display:flex;align-items:center;gap:10px;">
-                                <button class="s-btn" id="epCapturePatches" onclick="epCaptureCurrentPatches()" style="height:30px;font-size:11px;padding:0 12px;">
-                                    <i data-lucide="download"></i> Захватить из текущих
-                                </button>
-                                <span id="epPatchesStatus" style="font-family:'Montserrat Alternates';font-size:11px;color:rgba(255,255,255,0.3);"></span>
-                            </div>
-                        </div>
                     </div>
                 </div>
                 <div class="cre-footer">
@@ -10292,6 +10538,7 @@
 
         <!-- First Launch Panel -->
         <div class="fl-overlay" id="flOverlay">
+            <canvas id="flBaked" aria-hidden="true"></canvas>
             <div class="fl-modal">
                 <div class="fl-top-bar">
                     <div class="fl-steps-dots" id="flDots"></div>
@@ -10469,6 +10716,7 @@
             // _alignModsBaked). surface-rgb остаётся в ключе: смена палитры
             // должна перезапечь и переблить уже открытую панель/модалку.
             _bakeKey = _bakeKeyOf();
+            _flUpdateBackdrop();
             const launch = document.getElementById('launchScreen');
             if (launch?.classList.contains('visible')) _showLaunchBackdrop(launch);
             _alignSettingsBaked();   // панель видна — переблить сразу
@@ -10533,6 +10781,17 @@
         function _alignModsBaked() {
             const modal = document.getElementById('modsModal');
             const canvas = document.getElementById('modsBaked');
+            _alignProfilesBaked();
+            _drawBakedPanel(modal, canvas);
+        }
+
+        function _alignProfilesBaked() {
+            const panel = document.getElementById('phDropdown');
+            if (!panel || !panel.classList.contains('show')) return;
+            _drawBakedPanel(panel, document.getElementById('phBaked'));
+        }
+
+        function _drawBakedPanel(modal, canvas) {
             if (!modal || !canvas) return;
             const cw = modal.clientWidth, ch = modal.clientHeight;
             if (!cw || !ch) return;               // закрыта — выровняем на открытии
@@ -11222,7 +11481,8 @@
         document.addEventListener('click', function(e) {
             if (!_newsPanelOpen) return;
             const panel = document.querySelector('.right-panel');
-            if (panel && !panel.contains(e.target)) {
+            // При повторной загрузке кнопка уже заменена индикатором загрузки.
+            if (panel && !e.composedPath().includes(panel)) {
                 _newsPanelOpen = false;
                 panel.classList.remove('open');
             }
@@ -11564,6 +11824,7 @@
         async function init() {
             try {
             perfMark('init start');
+            _syncAccentInk();
 
             startBtn.addEventListener('click', handleStartGame);
             initCustomTooltips();   // кастомные тултипы вместо дефолтных title
@@ -11690,37 +11951,11 @@
                 if (window.pywebview && window.pywebview.api.get_servers_and_news) {
                     const data = await window.pywebview.api.get_servers_and_news();
                     if (data.success) {
-                        if (data.servers && data.servers.length > 0) {
-                            serversData = data.servers;
-                            updateServerSelect();
-                        }
-                        if (data.news && data.news.success) {
-                            const launcherNewsDiv = document.getElementById('launcherNews');
-                            showSkeleton(launcherNewsDiv, 6);
-                            const newsBlocks = parseNewsFromText(data.news.text);
-                            launcherNewsDiv.innerHTML = '';
-                            if (newsBlocks.length > 0) {
-                                newsBlocks.slice(0, 8).forEach((news, idx) => {
-                                    const newsItem = document.createElement('div');
-                                    newsItem.className = 'news-item news-item-clickable';
-                                    const newsId = 'news_' + idx + '_' + (news.title || '').replace(/\W/g, '').substring(0, 20);
-                                    newsItem.dataset.newsId = newsId;
-                                    newsItem.innerHTML = `
-                                        <div class="news-item-title">${escapeHtml((news.title || '').replace(/^#+\s*/, ''))}</div>
-                                        <div class="news-item-content">${escapeHtml(news.content)}</div>
-                                        ${news.date ? `<div class="news-item-date">${escapeHtml(news.date)}</div>` : ''}
-                                        <div class="news-item-link-hint"><i data-lucide="link"></i> Открыть релиз на GitHub</div>`;
-                                    newsItem.addEventListener('click', () => {
-                                        openExternal('https://github.com/halfik24/ArizonaLauncher/releases');
-                                    });
-                                    launcherNewsDiv.appendChild(newsItem);
-                                });
-                            } else {
-                                launcherNewsDiv.innerHTML = '<div class="news-loading">Нет новостей</div>';
-                            }
-                            const unread = await updateNewsBadge();
-                            if (unread > 0) startNewsPeek();
-                        }
+                        serversData = Array.isArray(data.servers) ? data.servers : [];
+                        updateServerSelect();
+                        await renderLauncherNews(data.news);
+                    } else {
+                        await Promise.all([loadServers(), loadLauncherNews()]);
                     }
                 } else {
                     await Promise.all([loadServers(), loadLauncherNews()]);
@@ -11735,11 +11970,11 @@
         async function loadServers() {
             try {
                 if (window.pywebview && window.pywebview.api.get_servers) {
+                    const retry = document.getElementById('csRetry');
+                    retry.disabled = true;
+                    retry.lastElementChild.textContent = 'Загрузка…';
                     const servers = await window.pywebview.api.get_servers();
-                    if (servers && servers.length > 0) {
-                        serversData = servers;
-                        updateServerSelect();
-                    }
+                    serversData = Array.isArray(servers) ? servers : [];
                 } else {
                     serversData = [
                         { number: 1, name: 'Phoenix', online: 1250, maxplayers: 2000, ip: 'phoenix.arizona-rp.com', port: 7777 },
@@ -11748,11 +11983,12 @@
                         { number: 4, name: 'Chandler', online: 1100, maxplayers: 2000, ip: 'chandler.arizona-rp.com', port: 7777 },
                         { number: 5, name: 'Brainburg', online: 890, maxplayers: 2000, ip: 'brainburg.arizona-rp.com', port: 7777 }
                     ];
-                    updateServerSelect();
                 }
             } catch (error) {
                 console.error('Ошибка загрузки серверов:', error);
+                serversData = [];
             }
+            updateServerSelect();
         }
 
         // ── Custom server dropdown ──
@@ -11769,8 +12005,14 @@
                 const trigger  = document.getElementById('csTrigger');
                 const rect = trigger.getBoundingClientRect();
                 const margin = 16; // отступ от края окна
-                const spaceBelow = window.innerHeight - rect.bottom - margin;
-                const spaceAbove = rect.top - margin;
+                let spaceBelow = window.innerHeight - rect.bottom - margin;
+                let spaceAbove = rect.top - margin;
+                for (const id of ['statusBar', 'phTrigger']) {
+                    const panel = document.getElementById(id).getBoundingClientRect();
+                    if (!panel.height || panel.left >= rect.right || panel.right <= rect.left) continue;
+                    if (panel.top >= rect.bottom) spaceBelow = Math.min(spaceBelow, panel.top - rect.bottom - 8);
+                    if (panel.bottom <= rect.top) spaceAbove = Math.min(spaceAbove, rect.top - panel.bottom - 8);
+                }
                 const maxDown = 420;
                 const maxUp   = 420;
 
@@ -11785,6 +12027,10 @@
                 }
             }
         }
+
+        window.addEventListener('resize', () => {
+            if (_csOpen) closeServerDropdown();
+        });
 
         function closeServerDropdown() {
             _csOpen = false;
@@ -11806,7 +12052,12 @@
         }
 
         function updateServerSelect() {
-            const savedServer = currentServer || '';
+            const retry = document.getElementById('csRetry');
+            retry.disabled = false;
+            retry.lastElementChild.textContent = 'Повторить';
+            retry.hidden = serversData.length > 0;
+            document.getElementById('csTrigger').hidden = !retry.hidden;
+            closeServerDropdown();
             const dropdown = document.getElementById('csDropdown');
             const hiddenSelect = document.getElementById('serverSelect');
             dropdown.innerHTML = '';
@@ -11901,10 +12152,17 @@
                     throw new Error("Python API недоступен");
                 }
 
-                const result = await window.pywebview.api.get_launcher_news();
+                await renderLauncherNews(await window.pywebview.api.get_launcher_news());
+            } catch (error) {
+                await renderLauncherNews({ success: false, message: error.message });
+            }
+        }
 
-                if (!result.success) {
-                    throw new Error(result.message || "Ошибка загрузки");
+        async function renderLauncherNews(result) {
+            const launcherNewsDiv = document.getElementById('launcherNews');
+            try {
+                if (!result?.success) {
+                    throw new Error(result?.message || 'Не удалось загрузить новости');
                 }
 
                 const text = result.text;
@@ -11936,7 +12194,7 @@
 
             } catch (error) {
                 console.error("Ошибка загрузки новостей:", error);
-                showErrorWithRetry(launcherNewsDiv, 'Не удалось загрузить новости: ' + (error.message || ''), () => loadLauncherNews());
+                showErrorWithRetry(launcherNewsDiv, error.message || 'Не удалось загрузить новости', loadLauncherNews);
             }
 
             // Обновляем бейдж и запускаем peek если есть непрочитанные
@@ -12594,12 +12852,35 @@
 
         // Модальное окно папки
         function openFolderModal() {
+            if (folderModal.open) return;
             folderModal.style.display = 'flex';
+            folderModal.showModal();
+            folderModal.querySelector('.close-btn').focus();
         }
 
+        folderModal.addEventListener('cancel', event => {
+            event.preventDefault();
+            closeFolderModal();
+        });
+
+        folderModal.addEventListener('keydown', event => {
+            if (event.key !== 'Tab') return;
+            const buttons = folderModal.querySelectorAll('button:not(:disabled)');
+            const first = buttons[0];
+            const last = buttons[buttons.length - 1];
+            if (document.activeElement === (event.shiftKey ? first : last)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+            }
+        });
+
         function closeFolderModal() {
-            // 300мс = анимации settingsSink (0.26s) + запас на кадр
-            _closeWithAnim(folderModal, () => { folderModal.style.display = 'none'; }, 300);
+            if (!folderModal.open || folderModal.classList.contains('closing')) return;
+            _closeWithAnim(folderModal, () => {
+                folderModal.close();
+                folderModal.style.display = 'none';
+                folderBtn.focus();
+            }, 300);
         }
 
         // ---- МОДЫ (fullscreen) ----
@@ -16255,6 +16536,103 @@
 
         // ---- НАСТРОЙКИ ----
 
+        const modernGroups = [
+            ['Основное', [['Enabled','Включить ModernCore'],['Borderless','Окно без рамок'],['ExclusiveFullscreen','Полноэкранный режим'],['AllowTearing','Без вертикальной синхронизации'],['AsyncPresent','Отдельный поток рендера']]],
+            ['Производительность', [['FontAtlas','Кеш шрифтов'],['D3dxGpuCopy','Копирование текстур на GPU'],['MouseMoveThrottle','Сглаживание частых событий мыши'],['RetainedStatic','Статические объекты на GPU'],['RetainedDynamic','Динамические объекты на GPU'],['RetainedIm3D','Эффекты на GPU'],['HiZCulling','Отсечение Hi-Z'],['DecoupledTick','Разделить физику и рендер'],['RawInput1000Hz','Raw Input'],['CameraInterp','Интерполяция камеры'],['WorldTextGpu','3D-текст на GPU'],['RefPoolFix','Оптимизация пула ссылок'],['StaticShadowCache','Кеш теней'],['OcclusionOff','Отключить старую окклюзию'],['MathSse2','Математика SSE2'],['ArizonaCpuOpt','Оптимизация CPU для Arizona']]],
+            ['Частота и графика', [['MaxFps','Лимит FPS (0 — без лимита)',0,10000],['SimHz','Частота симуляции',0,1000],['PedTick','Частота персонажа',0,1000],['ServerFps','FPS для сервера',-1,10000],['AmbientOcclusion','Затенение',0,2],['ShaderFog','Шейдерный туман']]],
+            ['Интерфейс и диагностика', [['HudEnabled','HUD'],['HudToggleKey','Клавиша HUD','key'],['LogEnabled','Запись лога'],['Telemetry','Телеметрия'],['Language','Язык',0,2],['English','English']]]
+        ];
+        const modernHints = {
+            Enabled:'Главный переключатель плагина.', AllowTearing:'Снимает ограничение кадров по частоте монитора.', AsyncPresent:'Вывод кадров в отдельном потоке.', Borderless:'Окно игры без рамок.', ExclusiveFullscreen:'Эксклюзивный полноэкранный режим.',
+            FontAtlas:'Кеширует символы для чата, ников и 3D-текста.', D3dxGpuCopy:'Переносит копирование текстур на видеокарту.', MouseMoveThrottle:'Сглаживает поток событий мыши с высокой частотой опроса.', RetainedStatic:'Рендер статических объектов на GPU.', RetainedDynamic:'Рендер игроков, машин и аксессуаров на GPU.', RetainedIm3D:'Рендер воды, теней и эффектов на GPU.', HiZCulling:'Отсекает скрытые объекты на GPU.',
+            DecoupledTick:'Разделяет частоту физики и отрисовки.', RawInput1000Hz:'Использует Raw Input для мыши.', CameraInterp:'Сглаживает движение камеры между тиками.', WorldTextGpu:'Обрабатывает 3D-текст и ники на GPU.', RefPoolFix:'Оптимизирует пул игровых ссылок.', StaticShadowCache:'Кеширует расчёты статических теней.', OcclusionOff:'Отключает старую программную окклюзию.', MathSse2:'Использует SSE2 для части вычислений.', ArizonaCpuOpt:'Оптимизации CPU для Arizona RP.', ShaderFog:'Туман для пользовательских шейдеров.',
+            MaxFps:'0 — без ограничения, либо от 10 до 10000 FPS.', SimHz:'0 — по FPS, либо от 20 до 1000 Гц.', PedTick:'0 — отключено, либо от 20 до 1000 Гц.', ServerFps:'0 — по SimHz, −1 — фактический FPS, либо от 1 до 10000.', AmbientOcclusion:'Добавляет затенение окружающих объектов.', HudEnabled:'Показывать HUD телеметрии.', HudToggleKey:'F1–F24, INSERT, HOME, END, DELETE, PAUSE, буква, цифра, код 0x или NONE.', LogEnabled:'Записывать подробный ModernCore.log.', Telemetry:'Отправляет разработчику логи производительности, FPS и сбоев.', Language:'Язык интерфейса ModernCore.', English:'Дополнительный параметр английского языка из INI.'
+        };
+        const modernOptions = { AmbientOcclusion: [['0','Выключено'],['1','Среднее'],['2','Высокое']], Language: [['0','Русский'],['1','English'],['2','中文']] };
+        let modernLoadId = 0;
+        async function loadModernCore() {
+            const id = ++modernLoadId;
+            const fields = document.getElementById('modernFields');
+            const msg = document.getElementById('modernMessage');
+            const save = document.getElementById('modernSave');
+            fields.replaceChildren(); save.disabled = true; msg.textContent = 'Загрузка…';
+            const missing = document.getElementById('modernMissing'); missing.hidden = true;
+            try {
+                const api = window.__TAURI__.core;
+                const status = await api.invoke('modern_core_status');
+                if (id !== modernLoadId) return;
+                missing.hidden = status.installed;
+                const data = await api.invoke('read_modern_core');
+                if (id !== modernLoadId) return;
+                for (const [title, items] of modernGroups) {
+                    const group = document.createElement('section');
+                    group.className = 'patch-category';
+                    const heading = document.createElement('div');
+                    heading.className = 'patch-category-header';
+                    const headingText = document.createElement('span');
+                    headingText.className = 'patch-category-name';
+                    headingText.textContent = title;
+                    heading.append(headingText);
+                    group.append(heading);
+                    const body = document.createElement('div');
+                    body.className = 'patch-category-body';
+                    for (const [key, label, min, max] of items) {
+                        if (!(key in data)) continue;
+                        const row = document.createElement('label');
+                        row.className = 'patch-row';
+                        const info = document.createElement('span');
+                        info.className = 'patch-row-info';
+                        const name = document.createElement('span');
+                        name.className = 'patch-row-title';
+                        name.textContent = label;
+                        info.append(name);
+                        if (modernHints[key]) { const description = document.createElement('span'); description.className = 'patch-row-desc modern-row-description'; description.textContent = modernHints[key]; info.append(description); }
+                        const control = document.createElement('span');
+                        control.className = 'patch-row-control';
+                        const input = document.createElement(modernOptions[key] ? 'select' : 'input');
+                        if (modernOptions[key]) modernOptions[key].forEach(([value, label]) => input.add(new Option(label, value)));
+                        input.dataset.key = key;
+                        input.setAttribute('aria-label', label);
+                        if (min === undefined) {
+                            input.type = 'checkbox';
+                            input.className = 'modern-switch-input';
+                            input.checked = data[key] === '1';
+                            const toggle = document.createElement('span');
+                            toggle.className = 's-toggle' + (input.checked ? ' on' : '');
+                            toggle.setAttribute('aria-hidden', 'true');
+                            input.addEventListener('change', () => toggle.classList.toggle('on', input.checked));
+                            control.append(input, toggle);
+                        } else {
+                            if (!modernOptions[key]) input.type = min === 'key' ? 'text' : 'number';
+                            input.className = 'patch-number-input modern-input';
+                            input.value = data[key];
+                            if (min !== 'key') { input.min = min; input.max = max; }
+                            control.append(input);
+                        }
+                        row.append(info, control);
+                        body.append(row);
+                    }
+                    group.append(body);
+                    fields.append(group);
+                }
+                msg.textContent = ''; save.disabled = false;
+            } catch (e) { if (id === modernLoadId) msg.textContent = String(e); }
+        }
+        async function saveModernCore() {
+            const msg = document.getElementById('modernMessage');
+            const save = document.getElementById('modernSave');
+            const inputs = [...document.querySelectorAll('#modernFields input, #modernFields select')];
+            if (inputs.some(i => !i.reportValidity())) return;
+            const validRange = (key, allowed) => { const input = inputs.find(i => i.dataset.key === key); return !input || allowed(Number(input.value)); };
+            if (!validRange('MaxFps', n => n === 0 || n >= 10) || !validRange('SimHz', n => n === 0 || n >= 20) || !validRange('PedTick', n => n === 0 || n >= 20)) {
+                msg.textContent = 'Проверь диапазоны FPS и частоты симуляции.'; return;
+            }
+            const data = Object.fromEntries(inputs.map(i => [i.dataset.key, i.type === 'checkbox' ? (i.checked ? '1' : '0') : i.value]));
+            save.disabled = true;
+            try { await window.__TAURI__.core.invoke('write_modern_core', { data }); msg.textContent = 'Настройки сохранены'; }
+            catch (e) { msg.textContent = String(e); }
+            finally { save.disabled = false; }
+        }
         // Переключение вкладок
         function switchTab(tabName) {
             // Пикер обоев (панель уезжает влево) закрывается при любом переходе по вкладкам
@@ -16263,6 +16641,7 @@
             document.querySelectorAll('.settings-nav-item').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
             document.querySelectorAll('.settings-tab-content').forEach(c => c.classList.remove('active'));
             const tabMap = {
+                modern: { btn: 'tabBtnModern', content: 'modernTab', title: '<i data-lucide="cpu"></i> ModernCore' },
                 patches: { btn: 'tabBtnPatches', content: 'patchesTab',  title: '<i data-lucide="shield"></i> ArizonaPatches' },
                 launch:  { btn: 'tabBtnLaunch',  content: 'launchTab',   title: '<i data-lucide="rocket"></i> Параметры запуска' },
                 import:  { btn: 'tabBtnImport',  content: 'importTab',   title: '<i data-lucide="package"></i> Импорт / Экспорт' },
@@ -16272,7 +16651,7 @@
             };
             // На вкладках без сохраняемых настроек кнопка внизу панели не нужна
             const saveBtn = document.querySelector('.settings-body > .save-btn');
-            if (saveBtn) saveBtn.style.display = (tabName === 'debug' || tabName === 'about') ? 'none' : '';
+            if (saveBtn) saveBtn.style.display = ['debug', 'about', 'modern'].includes(tabName) ? 'none' : '';
             const t = tabMap[tabName];
             if (t) {
                 const btn = document.getElementById(t.btn);
@@ -16290,6 +16669,7 @@
                 if (tabName === 'import') loadBackupsList();
                 if (tabName === 'debug')  loadDebugInfo();
                 if (tabName === 'patches') checkPatchesStatus();
+                if (tabName === 'modern') loadModernCore();
                 if (tabName === 'about')  _renderAboutBug();
                 if (tabName === 'launcher') { applyGameUpdateFuture(); _syncWinterUI(); _syncBurstUI(); _syncSnowAmountUI(); _syncAnimSpeedUI(); _syncWeakPcUI(); _syncSfxUI(); }
             }
@@ -17601,8 +17981,7 @@
         function applyMainTitle() {
             const value = typeof launcherSettings.main_title_suffix === 'string' ? launcherSettings.main_title_suffix.trim() : '';
             const suffix = value || 'RP';
-            const title = document.getElementById('mainMenuTitle');
-            if (title) title.textContent = 'Arizona ' + suffix;
+            previewMainTitle(suffix);
             const input = document.getElementById('mainTitleInput');
             if (input && document.activeElement !== input) input.value = value === 'RP' || value === 'Online' ? '' : value;
             document.querySelectorAll('#mainTitleChoices [data-main-title]').forEach(btn =>
@@ -17611,7 +17990,9 @@
 
         function previewMainTitle(value) {
             const title = document.getElementById('mainMenuTitle');
-            if (title) title.textContent = 'Arizona ' + (value.trim() || 'RP');
+            if (!title) return;
+            title.textContent = 'Arizona ' + (value.trim() || 'RP');
+            title.title = title.textContent;
         }
 
         function setMainTitle(value) {
@@ -18850,7 +19231,7 @@
             // titlebar…) пересчитывают свой блюр каждый кадр, пока панель
             // проходит под ними — гасим их блюр на время анимации (V22).
             _markSettingsAnim();
-            switchTab('patches');
+            switchTab('modern');
 
             // 1. Загружаем схему метаданных (с GitHub, fallback при ошибке)
             //    и применяем дефолты к patchesData.
@@ -19473,6 +19854,13 @@
             const trigger  = document.getElementById('phTrigger');
             const dropdown = document.getElementById('phDropdown');
             const activeDot = document.getElementById('phActiveDot');
+            const baked = document.createElement('canvas');
+            baked.id = 'phBaked';
+            baked.setAttribute('aria-hidden', 'true');
+            dropdown.addEventListener('scroll', () => {
+                baked.style.top = dropdown.scrollTop + 'px';
+            });
+            new ResizeObserver(_alignProfilesBaked).observe(dropdown);
             let _open = false;
             let _leaveTimer = null;
             let _hideTimer = null;
@@ -19490,9 +19878,11 @@
                 if (_open) return;
                 await _loadProfiles();
                 _renderHoverProfiles();
+                dropdown.prepend(baked);
                 _alignDropdown();
                 dropdown.classList.remove('hide');
                 dropdown.classList.add('show');
+                _alignProfilesBaked();
                 trigger.classList.add('active');
                 _open = true;
             }
@@ -19533,6 +19923,10 @@
 
             function _renderHoverProfiles() {
                 dropdown.innerHTML = '';
+                const baked = document.createElement('canvas');
+                baked.id = 'phBaked';
+                baked.setAttribute('aria-hidden', 'true');
+                dropdown.appendChild(baked);
 
                 // Обновляем точку активного профиля
                 activeDot.classList.toggle('show', !!_activeProfileId);
@@ -19575,6 +19969,7 @@
                 createBtn.textContent = '＋ Создать профиль';
                 createBtn.onclick = () => { closeMenu(); createProfile(); };
                 dropdown.appendChild(createBtn);
+                _alignProfilesBaked();
             }
 
             // Экспортируем функции для кнопок в innerHTML
@@ -19582,6 +19977,7 @@
                 await applyProfile(id);
                 activeDot.classList.toggle('show', !!_activeProfileId);
                 _renderHoverProfiles();
+                _alignProfilesBaked();
             };
             window.phDelete = async function(id) {
                 await deleteProfile(id);
@@ -19624,12 +20020,6 @@
                     btn.dataset.value = isActive ? '1' : '0';
                     btn.classList.toggle('active', isActive);
                 }
-
-                // Патчи — статус
-                const patchCount = p.patches ? Object.keys(p.patches).length : 0;
-                document.getElementById('epPatchesStatus').textContent = patchCount > 0
-                    ? `${patchCount} патчей сохранено`
-                    : 'Патчи не сохранены';
 
                 document.getElementById('editProfileOverlay').classList.add('open');
                 closeMenu();
@@ -19674,27 +20064,20 @@
                 btn.dataset.value = nowActive ? '1' : '0';
             };
 
-            // Захватить текущие патчи в профиль
-            window.epCaptureCurrentPatches = async function() {
-                if (!window.pywebview || !window.pywebview.api.read_patches) return;
-                try {
-                    const pr = await window.pywebview.api.read_patches();
-                    if (pr && pr.success && _editProfileId) {
-                        const p = _profiles.find(x => x.id === _editProfileId);
-                        if (p) {
-                            p.patches = pr.data || {};
-                            const count = Object.keys(p.patches).length;
-                            document.getElementById('epPatchesStatus').textContent = `${count} патчей сохранено`;
-                            showNotification('Патчи захвачены из текущих настроек', 'success');
-                        }
-                    }
-                } catch (e) { console.error('epCapturePatches error:', e); }
-            };
-
             window.closeEditProfile = function() {
                 document.getElementById('editProfileOverlay').classList.remove('open');
                 _editProfileId = null;
             };
+
+            const editOverlay = document.getElementById('editProfileOverlay');
+            let editPointerStartedInModal = false;
+            editOverlay.addEventListener('pointerdown', event => {
+                editPointerStartedInModal = event.target.closest('.cre-modal') !== null;
+            });
+            editOverlay.addEventListener('click', event => {
+                if (event.target === editOverlay && !editPointerStartedInModal) closeEditProfile();
+                editPointerStartedInModal = false;
+            });
 
             window.saveEditProfile = async function() {
                 if (!_editProfileId) return;
@@ -21100,7 +21483,7 @@
             { icon: '<i data-lucide="user"></i>', name: 'Профили',    desc: 'Создайте свой профиль, который запоминает включённые скрипты' },
             { icon: '<i data-lucide="palette"></i>', name: 'Темы Monet', desc: 'Автопостроение цветовой схемы под цвета выбранных обоев' },
             { icon: '<i data-lucide="newspaper"></i>', name: 'Новости',    desc: 'Актуальные новости о лаунчере прямо в главном экране' },
-            { icon: '<i data-lucide="settings"></i>', name: 'Параметры',  desc: 'Настройка ArizonaPatches, параметров запуска и других опций' },
+            { icon: '<i data-lucide="settings"></i>', name: 'Параметры',  desc: 'Настройка ModernCore, параметров запуска и других опций' },
             { icon: '<i data-lucide="puzzle"></i>', name: 'Моды',       desc: 'Lua-скрипты и моды прямо из репозитория сообщества' },
         ];
 
@@ -21322,7 +21705,25 @@
             });
         }
 
+        function _flUpdateBackdrop() {
+            const canvas = document.getElementById('flBaked');
+            if (!canvas || !_bakeStage || !_bgUrlCur || !_bakeImgOk || _bakeKey !== _bakeKeyOf()) {
+                if (canvas) canvas.style.display = 'none';
+                return;
+            }
+            canvas.width = _bakeStage.width;
+            canvas.height = _bakeStage.height;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const pad = Math.ceil(80 * Math.min(window.devicePixelRatio || 1, 2));
+            ctx.drawImage(_bakeStage, -pad, -pad, canvas.width + pad * 2, canvas.height + pad * 2);
+            canvas.style.display = '';
+        }
+
         function _flRender() {
+            _flUpdateBackdrop();
+            if (_bakeKey !== _bakeKeyOf()) _scheduleBakeSettingsBg(0);
+            document.getElementById('flOverlay').classList.toggle('greeting-only', _flStep === 0);
             // Dots
             const dots = document.getElementById('flDots');
             if (dots) {
@@ -21338,7 +21739,9 @@
             if (skip) skip.style.display = _flStep === FL_TOTAL - 1 ? 'none' : '';
 
             // Body
-            document.getElementById('flBody').innerHTML = _flBodyHtml();
+            const body = document.getElementById('flBody');
+            body.classList.toggle('fl-wallpaper-step', _flStep === 4);
+            body.innerHTML = _flBodyHtml();
             // Footer
             document.getElementById('flFooter').innerHTML = _flFooterHtml();
             // lucide конвертирует свежие <i data-lucide> в <svg> —
@@ -21349,15 +21752,10 @@
         function _flBodyHtml() {
             if (_flStep === 0) return `
                 <div class="fl-welcome">
-                    <div class="fl-welcome-logo"><img src="app-icon.png" alt="Arizona RP Launcher"></div>
-                    <div class="fl-welcome-title">Добро пожаловать!</div>
-                    <div class="fl-welcome-ver">
-                        Arizona RP Launcher · 
-                        <div class="version-stable">
-                            <span class="version-stable-text">${appVersion()}</span>
-                        </div>
-                    </div>
-                    <div class="fl-welcome-desc">Неофициальный лаунчер с расширенными возможностями: профили, темы, моды и многое другое. Давай быстро настроим всё для тебя.</div>
+                    <svg class="fl-greeting" viewBox="0 8 614 223" role="img" aria-label="Привет">
+                        <path pathLength="1" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"
+                            d="M12 130 Q32 112 49 81 L26 157 C36 121 63 77 80 81 C99 85 60 146 78 155 Q93 164 129 80 L87 223 C96 183 131 76 161 80 C190 84 162 171 133 155 C117 146 132 126 145 146 Q173 172 217 81 C210 105 182 158 206 158 Q227 158 255 81 C248 108 224 155 246 155 C274 155 343 16 314 16 C294 16 254 155 290 157 C320 159 343 82 314 99 Q289 115 320 122 C349 130 392 76 368 80 C346 83 316 158 355 158 Q390 158 429 80 L406 156 C419 116 443 80 458 80 C474 80 453 121 444 155 C458 115 481 79 496 80 C516 81 473 158 500 158 Q525 158 556 114 Q581 77 602 72"/>
+                    </svg>
                 </div>`;
 
             if (_flStep === 1) {
@@ -21406,36 +21804,35 @@
                 }
                 const searchBtn = d.check_status === 'checking' ? '' :
                     `<button class="fl-manual-btn" onclick="_flAutoSearch()"><i data-lucide="search"></i> Искать снова</button>`;
-                return `<div class="fl-game-title"><i data-lucide="search"></i> Обнаружение игры</div>
+                return `<div class="fl-game-intro"><div class="fl-game-symbol"><i data-lucide="gamepad-2"></i></div><h1>Найдём игру</h1><p>Укажи папку с игрой, чтобы подготовить лаунчер к запуску.</p></div>
                     ${cardHtml}
-                    ${searchBtn}
-                    <button class="fl-manual-btn" onclick="_flSelectManual()"><i data-lucide="folder-open"></i> Указать путь вручную</button>
-                    <button class="fl-install-btn" onclick="_flInstallGame()"><i data-lucide="folder-down"></i> Установить игру</button>`;
+                    <div class="fl-game-actions"><button class="fl-manual-btn fl-game-primary" onclick="_flSelectManual()"><i data-lucide="folder-open"></i> Выбрать папку</button>
+                    <button class="fl-install-btn" onclick="_flInstallGame()"><i data-lucide="folder-down"></i> Установить игру</button>
+                    ${searchBtn}</div>`;
             }
 
             if (_flStep === 2) {
                 const m = _flLaunchMethod;
-                return `<div class="fl-features-title"><i data-lucide="rocket"></i> Способ запуска игры</div>
+                return `<div class="fl-game-intro"><div class="fl-game-symbol"><i data-lucide="rocket"></i></div><h1>Как запускать игру?</h1><p>Выбери способ запуска. Его можно изменить позже в настройках.</p></div>
                     <div class="fl-lm-grid">
-                        <div class="fl-lm-card${m === 'native' ? ' active' : ''}" onclick="_flSetLaunchMethod('native')">
+                        <button type="button" data-method="native" class="fl-lm-card${m === 'native' ? ' active' : ''}" aria-pressed="${m === 'native'}" onclick="_flSetLaunchMethod('native')">
                             <div class="fl-lm-card-ico"><i data-lucide="rocket"></i></div>
                             <div class="fl-lm-card-text">
                                 <div class="fl-lm-card-name">Нативный</div>
                                 <div class="fl-lm-card-desc">Запускает gta_sa.exe напрямую, минуя лаунчер Air</div>
                             </div>
                             <div class="fl-lm-check"><i data-lucide="check" stroke-width="3"></i></div>
-                        </div>
-                        <div class="fl-lm-card${m === 'air' ? ' active' : ''}" onclick="_flSetLaunchMethod('air')">
+                        </button>
+                        <button type="button" data-method="air" class="fl-lm-card${m === 'air' ? ' active' : ''}" aria-pressed="${m === 'air'}" onclick="_flSetLaunchMethod('air')">
                             <div class="fl-lm-card-ico"><i data-lucide="wind"></i></div>
                             <div class="fl-lm-card-text">
                                 <div class="fl-lm-card-name">Через лаунчер Air</div>
                                 <div class="fl-lm-card-desc">ArizonaLauncher 8.0 (Air) можно установить позже, в настройках</div>
                             </div>
                             <div class="fl-lm-check"><i data-lucide="check" stroke-width="3"></i></div>
-                        </div>
+                        </button>
                     </div>
-                    <div class="fl-lm-hint">Плагины из preloading_plugins при нативном запуске пока не внедряются.
-                        Способ можно поменять позже в настройках, раздел «Запуск».</div>`;
+                    <div class="fl-lm-hint">Способ можно поменять позже в настройках, раздел «Запуск».</div>`;
             }
 
             if (_flStep === 3) {
@@ -21478,13 +21875,9 @@
                 </div>`;
 
                 const noWp = (!_wallpapers || _wallpapers.length === 0);
-                return `<div class="fl-features-title"><i data-lucide="image"></i> Выбери обои</div>
-                    <div class="fl-wp-hint">Monet автоматически подберёт цветовую схему под обои</div>
-                    ${noWp
-                        ? `<div class="fl-wp-empty">Готовых обоев нет — добавь в папку <code>wallpapers/</code> или выбери своё фото</div>`
-                        : `<div class="fl-wp-grid" id="flWpGrid">${wpCards}</div>`
-                    }
-                    <button class="fl-manual-btn" style="margin-top:10px;" onclick="_flPickCustomWallpaper()"><i data-lucide="folder-open"></i> Выбрать своё фото</button>`;
+                return `<div class="fl-game-intro fl-wallpaper-intro"><div class="fl-game-symbol"><i data-lucide="image"></i></div><h1>Выбери обои</h1><p>Цвета лаунчера подстроятся под выбранное изображение.</p></div>
+                    <div class="fl-wp-grid" id="flWpGrid">${wpCards}</div>
+                    `;
             }
 
             return '';
@@ -21494,7 +21887,7 @@
             const isFirst = _flStep === 0;
             const isLast  = _flStep === FL_TOTAL - 1;
             const backBtn = isFirst ? '' : `<button class="fl-btn-back" onclick="_flPrev()">←</button>`;
-            const nextLabel = isLast ? '<i data-lucide="rocket"></i> Начать' : 'Далее →';
+            const nextLabel = isFirst ? 'Продолжить' : isLast ? '<i data-lucide="rocket"></i> Начать' : 'Далее →';
             return `${backBtn}<button class="fl-btn-next" onclick="_flNext()">${nextLabel}</button>`;
         }
 
@@ -21545,7 +21938,11 @@
         // Выбор способа запуска на шаге онбординга
         async function _flSetLaunchMethod(method) {
             _flLaunchMethod = method;
-            _flRender(); // перерисовать: подсветка выбранной карточки
+            document.querySelectorAll('.fl-lm-card').forEach(card => {
+                const selected = card.dataset.method === method;
+                card.classList.toggle('active', selected);
+                card.setAttribute('aria-pressed', String(selected));
+            });
             try {
                 if (window.pywebview && window.pywebview.api.set_launch_method) {
                     await window.pywebview.api.set_launch_method(method);

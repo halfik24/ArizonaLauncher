@@ -43,6 +43,7 @@
   "start_resize": ["edge"],
   "save_layout_order": ["order"],
   "save_profiles": ["profiles", "activeId"],
+  "write_modern_core": ["data"],
   "write_patches": ["data"],
   "restore_patches_backup": ["filename"],
   "delete_patches_backup": ["filename"],
