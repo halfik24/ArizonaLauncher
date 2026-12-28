@@ -202,6 +202,7 @@ fn main() {
             launcher::read_patches,
             launcher::read_modern_core,
             launcher::modern_core_status,
+            launcher::set_modern_core_enabled,
             launcher::write_modern_core,
             launcher::write_patches,
             launcher::list_patches_backups,

@@ -44,6 +44,7 @@
   "save_layout_order": ["order"],
   "save_profiles": ["profiles", "activeId"],
   "write_modern_core": ["data"],
+  "set_modern_core_enabled": ["enabled"],
   "write_patches": ["data"],
   "restore_patches_backup": ["filename"],
   "delete_patches_backup": ["filename"],

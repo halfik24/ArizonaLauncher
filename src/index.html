@@ -991,6 +991,7 @@
 
         #modernFields { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
         #modernFields .patch-category { flex-shrink: 0; }
+        #modernFields .patch-row-control { position: relative; }
         .modern-intro { font-size: 11px; line-height: 1.5; color: rgba(255,255,255,.55); }
         .modern-input { width: 90px; box-sizing: border-box; }
         .modern-switch-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -4868,6 +4869,7 @@
         }
 
         /* Модальное окно выбора папки */
+        #folderPathError:empty { display: none; }
         .folder-modal::backdrop { background: transparent; }
         .folder-modal {
             display: none;
@@ -8980,7 +8982,26 @@
                 <!-- Патчи -->
                 <div id="modernTab" class="settings-tab-content">
                     <div class="modern-intro">Настройки ModernCore для выбранной игры. Некоторые изменения применяются после перезапуска игры.</div>
-                    <div id="modernMissing" class="modern-notice" hidden><strong>ModernCore не найден</strong><span>Файл плагина .asi не найден рядом с игрой или лаунчером. Источник установки будет добавлен позже.</span></div>
+                    <div id="modernPlugin" hidden>
+                        <div class="plugin-switch-row">
+                            <div class="plugin-switch-text">
+                                <div class="plugin-switch-title"><i data-lucide="puzzle"></i> Плагин ModernCore</div>
+                                <div class="plugin-switch-desc" id="modernPluginStatus" role="status"></div>
+                            </div>
+                            <label class="plugin-switch-toggle">
+                                <input type="checkbox" class="modern-switch-input" id="modernEnabled"
+                                       role="switch" aria-label="Плагин ModernCore" onchange="toggleModernCore()">
+                                <div class="s-toggle"></div>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="modernMissing" class="modern-notice" hidden>
+                        <strong>ModernCore не найден</strong>
+                        <span>Файл плагина .asi не найден рядом с игрой или лаунчером.</span>
+                        <button type="button" class="s-btn" style="margin-top: 10px" onclick="openExternal('https://github.com/xKumorio/ModernCore/releases')">
+                            <i data-lucide="external-link"></i> Скачать на GitHub
+                        </button>
+                    </div>
                     <div id="modernFields"></div>
                     <p id="modernMessage" role="status"></p>
                     <button class="save-btn" id="modernSave" onclick="saveModernCore()" disabled>Сохранить ModernCore</button>
@@ -10015,6 +10036,7 @@
                 <div class="folder-modal-title" id="folderModalTitle">Управление папками</div>
                 <button class="close-btn" onclick="closeFolderModal()" aria-label="Закрыть">×</button>
             </div>
+            <div id="folderPathError" role="alert" style="color:#ffb6b6;font-size:13px;overflow-wrap:anywhere"></div>
             <button class="folder-option-btn" onclick="setGamePath()">
                 <i data-lucide="folder-open"></i> Указать путь к игре
             </button>
@@ -12853,6 +12875,7 @@
         // Модальное окно папки
         function openFolderModal() {
             if (folderModal.open) return;
+            document.getElementById('folderPathError').textContent = '';
             folderModal.style.display = 'flex';
             folderModal.showModal();
             folderModal.querySelector('.close-btn').focus();
@@ -12874,12 +12897,13 @@
             }
         });
 
-        function closeFolderModal() {
+        function closeFolderModal(afterClose) {
             if (!folderModal.open || folderModal.classList.contains('closing')) return;
             _closeWithAnim(folderModal, () => {
                 folderModal.close();
                 folderModal.style.display = 'none';
                 folderBtn.focus();
+                afterClose?.();
             }, 300);
         }
 
@@ -15658,6 +15682,7 @@
 
 
         async function setGamePath() {
+            document.getElementById('folderPathError').textContent = '';
             try {
                 if (window.pywebview && window.pywebview.api.select_game_path) {
                     const result = await window.pywebview.api.select_game_path();
@@ -15677,19 +15702,21 @@
                         } else {
                             showNotification('Путь к игре установлен', 'success');
                         }
+                    } else if (result.code === 'EMPTY_FOLDER') {
+                        closeFolderModal(() => confirmGameInstall(result.folder));
                     } else if (result.needs_install) {
                         // Нужна установка — показываем модал
                         closeFolderModal();
                         openInstallModal(result.folder, result.missing);
                     } else if (result.message !== 'Папка не выбрана') {
-                        showNotification(apiMsg(result.message) || 'Ошибка', 'error');
+                        document.getElementById('folderPathError').textContent = apiMsg(result.message) || 'Не удалось выбрать папку';
                     }
                 } else {
                     showNotification('Функция доступна только в приложении', 'error');
                 }
             } catch (error) {
                 console.error('Ошибка установки пути:', error);
-                showNotification('Ошибка установки пути', 'error');
+                document.getElementById('folderPathError').textContent = 'Не удалось указать путь к игре. ' + String(error);
             }
         }
 
@@ -16543,13 +16570,35 @@
             ['Интерфейс и диагностика', [['HudEnabled','HUD'],['HudToggleKey','Клавиша HUD','key'],['LogEnabled','Запись лога'],['Telemetry','Телеметрия'],['Language','Язык',0,2],['English','English']]]
         ];
         const modernHints = {
-            Enabled:'Главный переключатель плагина.', AllowTearing:'Снимает ограничение кадров по частоте монитора.', AsyncPresent:'Вывод кадров в отдельном потоке.', Borderless:'Окно игры без рамок.', ExclusiveFullscreen:'Эксклюзивный полноэкранный режим.',
+            Enabled:'Настройка Enabled в ModernCore.ini. Плагин остаётся в папке игры.', AllowTearing:'Снимает ограничение кадров по частоте монитора.', AsyncPresent:'Вывод кадров в отдельном потоке.', Borderless:'Окно игры без рамок.', ExclusiveFullscreen:'Эксклюзивный полноэкранный режим.',
             FontAtlas:'Кеширует символы для чата, ников и 3D-текста.', D3dxGpuCopy:'Переносит копирование текстур на видеокарту.', MouseMoveThrottle:'Сглаживает поток событий мыши с высокой частотой опроса.', RetainedStatic:'Рендер статических объектов на GPU.', RetainedDynamic:'Рендер игроков, машин и аксессуаров на GPU.', RetainedIm3D:'Рендер воды, теней и эффектов на GPU.', HiZCulling:'Отсекает скрытые объекты на GPU.',
             DecoupledTick:'Разделяет частоту физики и отрисовки.', RawInput1000Hz:'Использует Raw Input для мыши.', CameraInterp:'Сглаживает движение камеры между тиками.', WorldTextGpu:'Обрабатывает 3D-текст и ники на GPU.', RefPoolFix:'Оптимизирует пул игровых ссылок.', StaticShadowCache:'Кеширует расчёты статических теней.', OcclusionOff:'Отключает старую программную окклюзию.', MathSse2:'Использует SSE2 для части вычислений.', ArizonaCpuOpt:'Оптимизации CPU для Arizona RP.', ShaderFog:'Туман для пользовательских шейдеров.',
             MaxFps:'0 — без ограничения, либо от 10 до 10000 FPS.', SimHz:'0 — по FPS, либо от 20 до 1000 Гц.', PedTick:'0 — отключено, либо от 20 до 1000 Гц.', ServerFps:'0 — по SimHz, −1 — фактический FPS, либо от 1 до 10000.', AmbientOcclusion:'Добавляет затенение окружающих объектов.', HudEnabled:'Показывать HUD телеметрии.', HudToggleKey:'F1–F24, INSERT, HOME, END, DELETE, PAUSE, буква, цифра, код 0x или NONE.', LogEnabled:'Записывать подробный ModernCore.log.', Telemetry:'Отправляет разработчику логи производительности, FPS и сбоев.', Language:'Язык интерфейса ModernCore.', English:'Дополнительный параметр английского языка из INI.'
         };
         const modernOptions = { AmbientOcclusion: [['0','Выключено'],['1','Среднее'],['2','Высокое']], Language: [['0','Русский'],['1','English'],['2','中文']] };
         let modernLoadId = 0;
+        function syncModernPlugin(enabled) {
+            document.getElementById('modernEnabled').checked = enabled;
+            document.querySelector('#modernPlugin .plugin-switch-row').classList.toggle('off', !enabled);
+            document.getElementById('modernPluginStatus').textContent =
+                (enabled ? 'Включён' : 'Выключен') + ' · Изменение вступит в силу при следующем запуске игры';
+        }
+
+        async function toggleModernCore() {
+            const input = document.getElementById('modernEnabled');
+            const enabled = input.checked;
+            input.disabled = true;
+            try {
+                await window.pywebview.api.set_modern_core_enabled(enabled);
+                syncModernPlugin(enabled);
+            } catch (error) {
+                syncModernPlugin(!enabled);
+                document.getElementById('modernPluginStatus').textContent = String(error);
+            } finally {
+                input.disabled = false;
+            }
+        }
+
         async function loadModernCore() {
             const id = ++modernLoadId;
             const fields = document.getElementById('modernFields');
@@ -16557,11 +16606,14 @@
             const save = document.getElementById('modernSave');
             fields.replaceChildren(); save.disabled = true; msg.textContent = 'Загрузка…';
             const missing = document.getElementById('modernMissing'); missing.hidden = true;
+            const plugin = document.getElementById('modernPlugin'); plugin.hidden = true;
             try {
                 const api = window.__TAURI__.core;
                 const status = await api.invoke('modern_core_status');
                 if (id !== modernLoadId) return;
                 missing.hidden = status.installed;
+                plugin.hidden = !status.installed;
+                if (status.installed && !document.getElementById('modernEnabled').disabled) syncModernPlugin(status.enabled);
                 const data = await api.invoke('read_modern_core');
                 if (id !== modernLoadId) return;
                 for (const [title, items] of modernGroups) {
@@ -16669,7 +16721,9 @@
                 if (tabName === 'import') loadBackupsList();
                 if (tabName === 'debug')  loadDebugInfo();
                 if (tabName === 'patches') checkPatchesStatus();
-                if (tabName === 'modern') loadModernCore();
+                if (tabName === 'modern' && !document.getElementById('modernFields').hasChildNodes()) {
+                    loadModernCore();
+                }
                 if (tabName === 'about')  _renderAboutBug();
                 if (tabName === 'launcher') { applyGameUpdateFuture(); _syncWinterUI(); _syncBurstUI(); _syncSnowAmountUI(); _syncAnimSpeedUI(); _syncWeakPcUI(); _syncSfxUI(); }
             }
@@ -19350,6 +19404,9 @@
             _alignSettingsBaked();
             _closeWithAnim(settingsPanel, () => {
                 settingsPanel.style.display = 'none';
+                // Сохраняем изменения при переходах между вкладками до закрытия настроек.
+                modernLoadId++;
+                document.getElementById('modernFields').replaceChildren();
                 // Если закрыли настройки, будучи в пикере обоев — сбрасываем режим
                 settingsPanel.classList.remove('wp-mode');
                 // Очищаем только динамический контент категорий патчей,
@@ -21899,13 +21956,41 @@
             if (_flStep > 0) { _flStep--; _flRender(); }
         }
 
+        async function confirmGameInstall(folder) {
+            const ok = await confirmAction(`В папке нет gta_sa.exe. Установить игру сюда?\n${folder}`, 'Установить');
+            if (!ok) return;
+            if (document.getElementById('flOverlay').classList.contains('open')) {
+                return _flRunInstall(folder);
+            }
+            const onProgress = data => {
+                if (data.stage !== 'done' && data.stage !== 'error') return;
+                _installModalProgressCb = null;
+                if (data.stage === 'done') {
+                    loadSavedData();
+                    refreshAirInstallSection();
+                }
+            };
+            try {
+                _installModalProgressCb = onProgress;
+                const result = await window.pywebview.api.install_game_to_folder(folder, gameUpdateFutureEnabled());
+                if (!result.success) {
+                    _installModalProgressCb = null;
+                    showNotification(escapeHtml(result.message || 'Установка не запущена'), 'error');
+                    return;
+                }
+                showNotification('Установка игры запущена', 'info');
+            } catch (error) {
+                _installModalProgressCb = null;
+                showNotification(escapeHtml(String(error)), 'error');
+            }
+        }
+
         async function _flSelectManual() {
             try {
                 if (window.pywebview && window.pywebview.api.select_game_path) {
                     const r = await window.pywebview.api.select_game_path();
                     if (r.code === 'EMPTY_FOLDER') {
-                        const ok = await confirmAction(`В папке нет gta_sa.exe.\nУстановить игру сюда?\n${r.folder}`, 'Установить');
-                        if (ok) _flRunInstall(r.folder);
+                        await confirmGameInstall(r.folder);
                         return;
                     }
                     if (r.success) {
@@ -22288,7 +22373,7 @@
 
         function doWarmup() {
             const panel = document.getElementById('settingsPanel');
-            if (!panel) return;
+            if (!panel || panel.style.display === 'flex') return;
             const origDisplay = panel.style.display;
             const origVisibility = panel.style.visibility;
 

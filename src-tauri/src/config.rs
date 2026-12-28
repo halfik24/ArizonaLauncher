@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::fs;
+use std::io::Write;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
@@ -303,10 +304,24 @@ impl AppState {
             .or_else(dirs::data_local_dir)
             .unwrap_or_else(|| PathBuf::from("."))
             .join("ArizonaLauncher");
+        // Dev работает из каталога сборки, в том числе в среде без записи в Documents.
+        #[cfg(debug_assertions)]
+        let (documents_path, original_config) = {
+            let original = documents_path.join("config.json");
+            let dev_dir = std::env::current_exe()
+                .ok()
+                .and_then(|exe| exe.parent().map(|dir| dir.join("ArizonaLauncher-dev")))
+                .unwrap_or(documents_path);
+            (dev_dir, original)
+        };
         fs::create_dir_all(&documents_path).ok();
 
         let config_path = documents_path.join("config.json");
-        let mut config = Self::load_config(&config_path);
+        #[cfg(debug_assertions)]
+        let source = if config_path.exists() { &config_path } else { &original_config };
+        #[cfg(not(debug_assertions))]
+        let source = &config_path;
+        let mut config = Self::load_config(source);
         // Миграция: конфиг мог хранить base64-обоев целиком (~2.8 МБ).
         // Файл лежит в wallpapers/ — копия в конфиге не нужна (см.
         // launcher::bg_data_is_redundant).
@@ -358,10 +373,17 @@ impl AppState {
 
     pub fn save_config(&self) -> Result<(), String> {
         let config = self.config.lock().map_err(|e| e.to_string())?;
-        let json = serde_json::to_string_pretty(&*config).map_err(|e| e.to_string())?;
-        let tmp = self.config_path.with_extension("json.tmp");
-        fs::write(&tmp, &json).map_err(|e| e.to_string())?;
-        fs::rename(&tmp, &self.config_path).map_err(|e| e.to_string())?;
+        self.write_config(&config)
+    }
+
+    pub(crate) fn write_config(&self, config: &LauncherConfig) -> Result<(), String> {
+        let json = serde_json::to_string_pretty(config).map_err(|e| e.to_string())?;
+        let mut tmp = tempfile::NamedTempFile::new_in(&self.documents_path)
+            .map_err(|e| format!("Создание временного файла в {}: {e}", self.documents_path.display()))?;
+        tmp.write_all(json.as_bytes())
+            .map_err(|e| format!("Запись временного файла {}: {e}", tmp.path().display()))?;
+        tmp.persist(&self.config_path)
+            .map_err(|e| format!("Замена файла настроек {}: {e}", self.config_path.display()))?;
         Ok(())
     }
 }

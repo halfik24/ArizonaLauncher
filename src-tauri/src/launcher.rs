@@ -1,4 +1,4 @@
-use crate::config::AppState;
+use crate::config::{AppState, LauncherConfig};
 use crate::util;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -512,7 +512,12 @@ pub async fn select_game_path(
     let folder_str = folder.to_string_lossy().to_string();
 
     let game_exe = folder.join("gta_sa.exe");
-    if !game_exe.exists() {
+    let has_game = match game_exe.metadata() {
+        Ok(meta) => meta.is_file(),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => false,
+        Err(e) => return Err(format!("Проверка {}: {e}", game_exe.display())),
+    };
+    if !has_game {
         // Папка без игры: маркер для фронта — подтверждение и установка сюда.
         // Запоминаем выбор: install_game_to_folder примет только папку,
         // реально выбранную пользователем в этом нативном диалоге.
@@ -531,11 +536,17 @@ pub async fn select_game_path(
     let launcher_exe = find_launcher_exe(&folder)
         .map(|(p, _)| p.to_string_lossy().to_string())
         .unwrap_or_default();
-    util::update_config(&state, |cfg| {
-        cfg.game_path = game_exe.to_string_lossy().to_string();
-        cfg.launcher_path = launcher_exe;
-        Ok(())
-    })?;
+    {
+        let mut cfg = util::lock_config(&state)?;
+        let mut next = cfg.clone();
+        next.game_path = game_exe.to_string_lossy().to_string();
+        next.launcher_path = launcher_exe;
+        state.write_config(&next).map_err(|error| {
+            log::error!("select_game_path: {error}");
+            error
+        })?;
+        *cfg = next;
+    }
 
     let install_info = get_install_action(state, folder_str.clone())?;
     Ok(serde_json::json!({
@@ -4107,24 +4118,83 @@ pub fn read_modern_core(state: State<'_, AppState>) -> Result<serde_json::Value,
     Ok(serde_json::Value::Object(values))
 }
 
+// Ищем активный и отключённый файл по тем же правилам, что и при переключении.
+fn modern_core_plugin(cfg: &LauncherConfig) -> Result<Option<(PathBuf, bool)>, String> {
+    let mut dirs = Vec::new();
+    let mut plugin = None;
+    for candidate in [&cfg.game_path, &cfg.launcher_path] {
+        if candidate.is_empty() { continue; }
+        let path = Path::new(candidate);
+        let Some(dir) = (if path.is_dir() { Some(path) } else { path.parent() }) else { continue };
+        if dir.as_os_str().is_empty() || dirs.contains(&dir) { continue; }
+        dirs.push(dir);
+        let entries = match std::fs::read_dir(dir) {
+            Ok(entries) => entries,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(e) => return Err(format!("Не удалось проверить папку ModernCore: {e}")),
+        };
+        for entry in entries {
+            let entry = entry.map_err(|e| e.to_string())?;
+            let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
+            if !name.starts_with("moderncore") { continue; }
+            let enabled = name.ends_with(".asi");
+            if !enabled && !name.ends_with(".asi.disabled") { continue; }
+            if !entry.file_type().map_err(|e| e.to_string())?.is_file() { continue; }
+            if plugin.is_some() {
+                return Err("Найдено несколько файлов ModernCore. Оставьте один .asi или .asi.disabled.".into());
+            }
+            plugin = Some((entry.path(), enabled));
+        }
+    }
+    Ok(plugin)
+}
+
 #[tauri::command]
 pub fn modern_core_status(state: State<'_, AppState>) -> Result<serde_json::Value, String> {
     let cfg = util::lock_config(&state)?;
-    let mut found = false;
-    for candidate in [&cfg.game_path, &cfg.launcher_path] {
-        if candidate.is_empty() { continue; }
-        let path = std::path::Path::new(candidate);
-        let dir = if path.is_dir() { Some(path) } else { path.parent() };
-        if let Some(dir) = dir {
-            if let Ok(entries) = std::fs::read_dir(dir) {
-                found |= entries.flatten().any(|entry| {
-                    let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
-                    name.starts_with("moderncore") && name.ends_with(".asi") && entry.path().is_file()
-                });
-            }
+    let plugin = modern_core_plugin(&cfg)?;
+    Ok(serde_json::json!({
+        "installed": plugin.is_some(),
+        "enabled": plugin.is_some_and(|(_, enabled)| enabled)
+    }))
+}
+
+#[tauri::command(async)]
+pub fn set_modern_core_enabled(state: State<'_, AppState>, enabled: bool) -> Result<(), String> {
+    let cfg = util::lock_config(&state)?;
+    let (source, active) = modern_core_plugin(&cfg)?
+        .ok_or("Файл ModernCore не найден. Откройте настройки заново.")?;
+    if active == enabled { return Ok(()); }
+
+    let target = if enabled {
+        source.with_extension("")
+    } else {
+        let mut name = source.as_os_str().to_owned();
+        name.push(".disabled");
+        PathBuf::from(name)
+    };
+    // MoveFileW отказывает, если целевой файл уже существует, даже при гонке.
+    #[cfg(windows)]
+    let result = {
+        use std::os::windows::ffi::OsStrExt;
+        use windows_sys::Win32::Storage::FileSystem::MoveFileW;
+        let from: Vec<u16> = source.as_os_str().encode_wide().chain([0]).collect();
+        let to: Vec<u16> = target.as_os_str().encode_wide().chain([0]).collect();
+        // Оба буфера завершаются нулём и живут до возврата из MoveFileW.
+        if unsafe { MoveFileW(from.as_ptr(), to.as_ptr()) } == 0 {
+            Err(std::io::Error::last_os_error())
+        } else {
+            Ok(())
         }
-    }
-    Ok(serde_json::json!({ "installed": found }))
+    };
+    #[cfg(not(windows))]
+    let result = std::fs::rename(&source, &target);
+    result.map_err(|e| {
+        if matches!(e.raw_os_error(), Some(5 | 32 | 33)) && gta_process_running() {
+            return "Закройте игру и повторите попытку. Пока игра запущена, файл ModernCore может быть занят.".into();
+        }
+        format!("Не удалось переименовать {}: {e}", source.display())
+    })
 }
 
 #[tauri::command]
