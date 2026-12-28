@@ -751,7 +751,8 @@
                         box-shadow 0.45s cubic-bezier(0.4, 0, 0.2, 1),
                         backdrop-filter 0.45s cubic-bezier(0.4, 0, 0.2, 1);
             z-index: 50;
-            overflow: hidden;
+            /* Подпись сворачивается за границей панели во время открытия. */
+            overflow: visible;
         }
 
         .right-panel.open {
@@ -806,180 +807,181 @@
             padding: 20px 58px 20px 20px;
         }
 
-        .right-panel.open .news-handle {
-            border-radius: 10px;
-        }
-
-        /* News drawer handle tab */
-        .news-handle {
-            position: absolute;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 48px;
-            height: 155px;
-            background: rgba(var(--accent-rgb), 0.42);
-            /* Свой блюр: у свёрнутой панели backdrop-filter выключен,
-               язычок стеклянный и без неё */
-            backdrop-filter: blur(10px);
-            border-radius: 10px 0 0 10px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            gap: 8px;
-            border: 1px solid rgba(255,255,255,0.15);
-            border-right: none;
-            transition: background 0.2s, box-shadow 0.2s;
-            z-index: 10;
-            user-select: none;
-        }
-
         .right-panel:not(.open) > *:not(.news-handle):not(.patch-handle) {
             visibility: hidden;
         }
 
-        .news-handle:hover {
-            background: rgba(var(--accent2-rgb), 0.58);
-            box-shadow: -4px 0 18px rgba(var(--accent-rgb), 0.42);
-        }
-
-        .news-handle-icon {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
-            background: rgba(255,255,255,0.06);
-            font-size: 15px;
-            line-height: 1;
-        }
-        .news-handle-icon svg { width: 16px !important; height: 16px !important; }
-
-        .news-handle-label {
-            font-family: 'Montserrat Alternates', sans-serif;
-            font-size: 11px;
-            color: rgba(255,255,255,0.85);
-            writing-mode: vertical-rl;
-            text-orientation: mixed;
-            transform: rotate(180deg);
-            letter-spacing: 1.5px;
-            white-space: nowrap;
-        }
-
-        /* ── Patch handle tab (below news handle) ── */
-        .patch-handle {
+        /* Иконка остаётся в полосе 48px у края, подпись выезжает к центру. */
+        .news-handle, .patch-handle {
+            --tint: var(--accent-rgb);
             position: absolute;
-            left: 0;
-            top: calc(50% + 78px + 12px);
-            width: 48px;
-            height: 120px;
-            background: rgba(255, 165, 0, 0.42);
-            backdrop-filter: blur(10px);
-            border-radius: 10px 0 0 10px;
+            right: calc(100% - 47px);
+            top: calc(50% - 23px);
+            width: max-content;
+            height: 46px;
+            padding: 0;
             display: flex;
-            flex-direction: column;
+            flex-direction: row-reverse;
             align-items: center;
-            justify-content: center;
+            color: #fafaff;
+            background: linear-gradient(rgba(var(--tint), .16), rgba(var(--tint), .06)), rgba(17,18,23,.82);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(var(--tint), .38);
+            border-right-color: transparent;
+            border-radius: 14px 0 0 14px;
+            box-shadow: 0 4px 14px #0003;
             cursor: pointer;
-            gap: 6px;
-            border: 1px solid rgba(255, 165, 0, 0.35);
-            border-right: none;
-            transition: background 0.2s, box-shadow 0.2s;
-            z-index: 10;
             user-select: none;
             overflow: hidden;
+            isolation: isolate;
+            z-index: 10;
+            transition: translate .45s cubic-bezier(.4,0,.2,1), border-radius .3s,
+                        border-color .2s, box-shadow .2s;
         }
-
+        .patch-handle {
+            --tint: 255,179,55;
+            top: calc(50% + 31px);
+            color: #ffcb71;
+        }
+        .right-panel.news-left :is(.news-handle, .patch-handle) {
+            right: auto;
+            left: calc(100% - 47px);
+            flex-direction: row;
+            border-left-color: transparent;
+            border-radius: 0 14px 14px 0;
+        }
+        /* Внутри ленты кнопки стоят по центру бокового поля шириной 58px. */
+        .right-panel:is(.open, .peek-anim) :is(.news-handle, .patch-handle) {
+            translate: 5px 0;
+            border-color: rgba(var(--tint), .38);
+            border-radius: 14px;
+            box-shadow: none;
+        }
+        .right-panel.news-left:is(.open, .peek-anim) :is(.news-handle, .patch-handle) {
+            translate: -5px 0;
+        }
+        .right-panel :is(.news-handle, .patch-handle):is(:hover, :focus-visible) {
+            border-color: rgba(var(--tint), .8);
+            box-shadow: inset 0 0 20px rgba(var(--tint), .16), 0 4px 16px #0004;
+            outline-offset: -3px;
+        }
+        :is(.news-handle, .patch-handle):active {
+            filter: brightness(1.18);
+        }
+        .news-handle-icon, .patch-handle-icon {
+            display: grid;
+            place-items: center;
+            width: 44px;
+        }
+        :is(.news-handle-icon, .patch-handle-icon) svg {
+            width: 20px !important;
+            height: 20px !important;
+        }
+        .news-handle-label, .patch-handle-label {
+            font: 600 12px 'Montserrat Alternates', sans-serif;
+            white-space: nowrap;
+            max-width: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-width .22s ease-in-out, opacity .14s, margin .22s ease-in-out;
+        }
+        .right-panel:not(.open, .peek-anim, .news-away, .news-classic) > :is(.handle-hover:hover, :focus-visible, :disabled):not(.downloading) > :is(.news-handle-label, .patch-handle-label) {
+            max-width: 120px;
+            margin-inline: 8px;
+            opacity: 1;
+        }
+        .patch-handle.downloading .patch-handle-label {
+            max-width: none;
+            width: 44px;
+            opacity: 1;
+            color: white;
+        }
         .patch-handle::after {
             content: '';
             position: absolute;
-            left: 0;
-            bottom: 0;
-            width: 100%;
+            inset: auto 0 0;
             height: var(--patch-progress, 0%);
-            background: rgba(255, 165, 0, 0.35);
-            border-radius: 0 0 0 10px;
-            transition: height 0.4s ease;
+            background: rgba(var(--tint), .32);
+            transition: height .3s ease;
             z-index: -1;
         }
-
-        .patch-handle:hover {
-            background: rgba(255, 165, 0, 0.58);
-            box-shadow: -4px 0 18px rgba(255, 165, 0, 0.42);
+        @keyframes downloadHint {
+            0%, 35%, 100% { translate: 0 0; }
+            18% { translate: 0 3px; }
         }
-
-        .patch-handle-icon {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
-            background: rgba(255, 165, 0, 0.15);
-            font-size: 15px;
-            line-height: 1;
+        .patch-handle.pulse:not(:disabled) .patch-handle-icon {
+            animation: downloadHint 2.8s ease-in-out infinite;
         }
-        .patch-handle-icon svg { width: 16px !important; height: 16px !important; }
-
-        /* Новости на левом краю (news-left): патч-язычок зеркалится на правую
-           кромку панели — иначе он оставался у левого края и уходил за экран
-           вместе с телом панели (аудит Ф2). rotate(180deg) визуально
-           переворачивает скругление и бордер, как у news-handle. */
-        .right-panel.news-left .patch-handle {
-            left: auto;
-            right: 0;
-            transform: rotate(180deg);
-        }
-
-        .patch-handle-label {
-            font-family: 'Montserrat Alternates', sans-serif;
-            font-size: 11px;
-            color: rgba(255, 200, 80, 0.95);
-            writing-mode: vertical-rl;
-            text-orientation: mixed;
-            transform: rotate(180deg);
-            letter-spacing: 1px;
-            white-space: nowrap;
-        }
-
-        @keyframes pulse-warning {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 165, 0, 0.4); }
-            50% { box-shadow: 0 0 12px 2px rgba(255, 165, 0, 0.6); }
-        }
-
-        .patch-handle.pulse {
-            animation: pulse-warning 2s ease-in-out infinite;
-        }
-
         .news-unread-badge {
             display: none;
-            width: 20px;
-            height: 20px;
-            background: rgba(220, 50, 50, 0.95);
-            border-radius: 50%;
-            font-family: 'Montserrat Alternates', sans-serif;
-            font-size: 10px;
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            min-width: 15px;
+            height: 15px;
+            padding: 0 2px;
+            border-radius: 9px;
+            background: #e34757;
             color: white;
-            align-items: center;
+            font: bold 10px/15px sans-serif;
+            box-shadow: 0 0 0 2px #202024;
+        }
+        .news-left .news-unread-badge { left: 3px; right: auto; }
+        .news-unread-badge.show { display: block; }
+
+        /* Классический вид боковых вкладок. */
+        .right-panel.news-classic :is(.news-handle, .patch-handle) {
+            width: 47px;
+            flex-direction: column;
             justify-content: center;
-            font-weight: bold;
+            gap: 8px;
+            background: rgba(var(--tint), .42);
+            color: white;
+            translate: none;
+        }
+        .right-panel.news-classic .news-handle {
+            top: calc(50% - 77px);
+            height: 155px;
+        }
+        .right-panel.news-classic .patch-handle {
+            --tint: 255,165,0;
+            top: calc(50% + 90px);
+            height: 120px;
+            gap: 6px;
+        }
+        .right-panel.news-classic :is(.news-handle, .patch-handle):hover {
+            background: rgba(var(--tint), .58);
+        }
+        .news-classic :is(.news-handle-icon, .patch-handle-icon) {
+            width: 30px;
+            height: 30px;
             flex-shrink: 0;
-            will-change: transform, opacity;
-            box-shadow: 0 0 6px rgba(220, 50, 50, 0.6);
+            border-radius: 8px;
+            background: rgba(255,255,255,.09);
         }
-
-        .news-unread-badge.show {
-            display: flex;
-            animation: badgePulse 1.8s ease-in-out infinite;
+        .news-classic :is(.news-handle-icon, .patch-handle-icon) svg {
+            width: 16px !important;
+            height: 16px !important;
         }
-
-        @keyframes badgePulse {
-            0%, 100% { transform: scale(1); opacity: 0.8; }
-            50%       { transform: scale(1.18); opacity: 1; }
+        .news-classic :is(.news-handle-label, .patch-handle-label) {
+            max-width: none;
+            opacity: 1;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 1px;
+            transition: none;
         }
+        .news-classic .patch-handle:not(.downloading) .patch-handle-label {
+            color: #ffda84;
+            letter-spacing: .3px;
+        }
+        .news-classic .patch-handle.downloading .patch-handle-label {
+            writing-mode: horizontal-tb;
+            transform: none;
+        }
+        .news-classic .patch-handle.pulse .patch-handle-icon { animation: none; }
 
         .left-panel.slide-out {
             transform: translateX(-130%);
@@ -3216,12 +3218,11 @@
             cursor: grabbing;
             box-shadow: 0 0 0 2px rgba(79, 195, 247, 0.7);
         }
-        /* В режиме правки язычки и кнопки не открывают панели:
-           они не объекты раскладки, случайный клик мешает правке.
-           !important — у .news-handle/.patch-handle есть правила
-           pointer-events с более высокой специфичностью. */
-        body.layout-edit-mode .news-handle,
-        body.layout-edit-mode .patch-handle,
+        body.layout-edit-mode :is(.news-handle, .patch-handle) {
+            cursor: context-menu;
+            outline: 1px dashed rgba(255,255,255,.4);
+            outline-offset: -3px;
+        }
         body.layout-edit-mode #feedbackFab {
             pointer-events: none !important;
             opacity: 0.35;
@@ -6073,10 +6074,9 @@
             right: 20px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
             z-index: 99999;
             pointer-events: none;
-            max-width: 360px;
+            width: min(348px, 100vw - 40px);
         }
 
         /* Под своим тайтлбаром (42px) уведомления иначе залезают под кнопки
@@ -6189,36 +6189,79 @@
         .feedback-popup-close:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); }
 
         .notification {
+            --tone: 148, 193, 255;
+            display: grid;
+            grid-template-rows: 1fr;
+            margin-bottom: 8px;
+            transition: grid-template-rows .24s ease, margin .24s ease, opacity .16s, translate .2s ease;
+            animation: noticeIn .32s cubic-bezier(.2,.8,.25,1);
+        }
+        .notification.success { --tone: 112, 227, 173; }
+        .notification.error { --tone: 255, 131, 138; }
+        .notification.warning { --tone: 255, 198, 102; }
+        @keyframes noticeIn {
+            from { opacity: 0; translate: 26px -4px; }
+            to { opacity: 1; translate: 0 0; }
+        }
+        .notification.dismissing {
+            grid-template-rows: 0fr;
+            margin-bottom: 0;
+            opacity: 0;
+            translate: 20px 0;
+        }
+        .notice-clip { min-height: 0; overflow: clip; }
+        .notification:not(.dismissing) .notice-clip { overflow: visible; }
+        .notice-card {
             position: relative;
-            padding: 15px 20px;
-            /* тёмное стекло вместо accent-подложки (accent бежевый на светлых
-               темах — белый текст на нём читался плохо) */
-            background: rgba(24, 26, 34, 0.94);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-left: 3px solid rgba(140, 170, 255, 0.9);
-            color: rgba(255, 255, 255, 0.95);
-            border-radius: 8px;
-            font-family: 'Montserrat Alternates', sans-serif;
-            font-size: 14px;
-            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            animation: slideIn 0.3s ease-out;
+            display: grid;
+            grid-template-columns: 20px minmax(0, 1fr);
+            align-items: start;
+            gap: 12px;
+            padding: 16px;
+            background: rgba(25,26,31,.96);
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 12px;
+            box-shadow: 0 6px 20px #0003;
+            color: #fafafa;
+            font: 500 13px/20px 'Montserrat Alternates', sans-serif;
+            overflow: hidden;
             pointer-events: auto;
             cursor: pointer;
         }
-
-        .notification.error {
-            background: rgba(46, 18, 22, 0.95);
-            border-color: rgba(255, 90, 90, 0.45);
-            border-left-color: rgba(255, 80, 80, 0.95);
+        .dismissing .notice-card { pointer-events: none; }
+        .notice-icon { display: flex; color: rgb(var(--tone)); }
+        .notice-icon svg { width: 20px; height: 20px; }
+        .notice-message { max-height: 38vh; overflow-y: auto; overflow-wrap: anywhere; }
+        .notice-dismiss {
+            display: block;
+            width: 100%;
+            padding: 0;
+            border: none;
+            background: none;
+            color: inherit;
+            font: inherit;
+            text-align: left;
+            text-wrap: pretty;
+            overflow-wrap: anywhere;
+            cursor: pointer;
         }
-
-        .notification.success {
-            background: rgba(16, 34, 24, 0.95);
-            border-color: rgba(90, 220, 140, 0.4);
-            border-left-color: rgba(110, 230, 150, 0.95);
+        .notice-card:has(.notice-dismiss:focus-visible) {
+            outline: 2px solid rgb(var(--tone));
+            outline-offset: -3px;
         }
+        .notice-dismiss:focus-visible { outline: none; }
+        .notice-message details { margin-top: 8px; font-size: 12px; color: #ddd; }
+        .notice-message summary { color: #c4c6ce; }
+        .notice-message summary:hover { color: white; }
+        .notice-message details div { margin-top: 4px; user-select: text; cursor: text; }
+        .notice-time {
+            position: absolute;
+            inset: auto 0 0;
+            height: 2px;
+            background: rgba(var(--tone), .8);
+            transform-origin: left;
+        }
+        html.anim-speed-off .notice-time { display: none; }
 
         @keyframes slideIn {
             from {
@@ -6228,17 +6271,6 @@
             to {
                 transform: translateX(0);
                 opacity: 1;
-            }
-        }
-
-        @keyframes slideOut {
-            from {
-                transform: translateX(0);
-                opacity: 1;
-            }
-            to {
-                transform: translateX(400px);
-                opacity: 0;
             }
         }
 
@@ -7731,8 +7763,8 @@
         }
 
         /* Нулевая специфичность сохраняет собственное позиционирование кнопок. */
-        :where(html.winter-frost button:not(#tbButtons button)) { position: relative; }
-        html.winter-frost button:not(#tbButtons button, .start-btn-loading, .mods-item-toggle, :disabled)::after {
+        :where(html.winter-frost button:not(#tbButtons button, #gameExclusions button, .notice-dismiss)) { position: relative; }
+        html.winter-frost button:not(#tbButtons button, #gameExclusions button, .notice-dismiss, .start-btn-loading, .mods-item-toggle, :disabled)::after {
             content: '';
             position: absolute;
             inset: 0;
@@ -7746,7 +7778,7 @@
             opacity: 0;
             transition: opacity .32s ease;
         }
-        html.winter-frost button:not(#tbButtons button, .start-btn-loading, .mods-item-toggle, :disabled):hover::after {
+        html.winter-frost button:not(#tbButtons button, #gameExclusions button, .notice-dismiss, .start-btn-loading, .mods-item-toggle, :disabled):hover::after {
             opacity: .9;
         }
 
@@ -8879,17 +8911,17 @@
 
             <div class="right-panel">
                 <!-- Боковой язычок-ручка -->
-                <div class="news-handle" id="newsHandle" onclick="toggleNewsPanel()" title="Открыть / закрыть новости">
+                <button type="button" class="news-handle" id="newsHandle" onclick="toggleNewsPanel()" title="Открыть / закрыть новости">
                     <span class="news-handle-icon"><i data-lucide="newspaper"></i></span>
                     <span class="news-handle-label">Новости</span>
                     <span class="news-unread-badge" id="newsUnreadBadge">0</span>
-                </div>
+                </button>
 
                 <!-- ── Patch handle tab (below news handle) ── -->
-                <div id="updateLauncherWrap" class="patch-handle" style="display:none;" onclick="patchHandleClick()" title="Требуется установка патчей">
+                <button type="button" id="updateLauncherWrap" class="patch-handle" style="display:none;" onclick="patchHandleClick()" title="Требуется установка патчей">
                     <span class="patch-handle-icon" id="patchHandleIcon"><i data-lucide="download"></i></span>
                     <span class="patch-handle-label" id="updateBtnText">Установка</span>
-                </div>
+                </button>
 
                 <div class="header">
                     <div class="title"><i data-lucide="newspaper"></i> Новости</div>
@@ -9797,6 +9829,9 @@
                                     <i data-lucide="folder-down"></i> Установить игру...
                                 </button>
                             </div>
+                            <button class="s-btn" style="margin:12px 16px" onclick="openExclusions()">
+                                <i data-lucide="folder"></i> Исключения из обновления
+                            </button>
                             <div id="gameUpdateProgress" style="display:none; margin:0 16px 8px;">
                                 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
                                     <span id="gameUpdateProgressMsg" style="font-family:'Montserrat Alternates';font-size:11px;color:rgba(255,255,255,0.8);">...</span>
@@ -10031,6 +10066,91 @@
         </div>
 
         <!-- Модальное окно выбора действия с папкой -->
+        <style>
+            #gameExclusions {
+                position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none;
+                margin:0; padding:24px; border:0; color:#f4f4f6; background:#191a1f;
+                font: 13px/1.5 'Montserrat Alternates', sans-serif;
+                grid-template-rows:auto minmax(0,1fr) auto; gap:18px;
+            }
+            #gameExclusions[open] { display:grid; }
+            #gameExclusions header, #gameExclusions footer, #gameExclusions section > div:first-child {
+                display:flex; align-items:center; gap:12px;
+            }
+            #gameExclusions header > div, #exclusionError { flex:1; min-width:0; overflow-wrap:anywhere; }
+            #gameExclusions h2 { font-size:21px; font-weight:600; }
+            #exclusionFolder, #gameExclusions p { color:#b9bbc4; }
+            #gameExclusions main { display:grid; grid-template-columns:minmax(0, 1.65fr) minmax(240px, 1fr); gap:16px; min-height:0; }
+            #gameExclusions section {
+                min-width:0; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr);
+                background:#222329; border:1px solid #ffffff14; border-radius:12px; padding:14px; gap:12px;
+            }
+            #gameExclusions button, #exclusionSearch {
+                background:#ffffff0b; border:1px solid #ffffff15; border-radius:8px;
+                padding:8px 12px; font:inherit; color:inherit; cursor:pointer;
+            }
+            #gameExclusions button:hover { background:#ffffff18; }
+            #gameExclusions button:disabled { opacity:.45; }
+            #exclusionSearch { width:42%; margin-left:auto; cursor:text; }
+            #exclusionLocation { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+            #exclusionFiles, #exclusionList { overflow:auto; scrollbar-width:thin; color:#c7c9d1; }
+            #exclusionFiles > div, #exclusionList > div {
+                display:flex; align-items:center; gap:12px; min-height:38px; padding:4px 8px;
+                overflow-wrap:anywhere; border-bottom:1px solid #ffffff0a;
+            }
+            #exclusionFiles > div:hover { background:#ffffff08; }
+            #exclusionFiles button, #exclusionFiles label { flex:1; text-align:left; cursor:pointer; padding:6px 0; border:0; background:none; }
+            #exclusionFiles input { width:16px; height:16px; accent-color:#97b9ed; cursor:pointer; }
+            #exclusionList button { margin-left:auto; font-size:12px; }
+            #gameExclusions #exclusionApply { background:#dce7fa; color:#17191e; font-weight:600; }
+            #exclusionError { color:#ff959c; }
+            #gameExclusions .file-pane { grid-template-rows:auto auto minmax(0,1fr); }
+            #gameExclusions .file-tools { display:flex; gap:8px; align-items:center; min-width:0; }
+            #gameExclusions .file-tools input { min-width:100px; }
+            #gameExclusions #exclusionFiles button { background:transparent; color:#f2f3f6; }
+            #exclusionFiles :is(button,label) { display:flex; align-items:center; gap:10px; min-width:0; }
+            #exclusionFiles svg { width:17px; height:17px; flex:none; color:#a4a9b5; }
+            #exclusionFiles button svg { color:#e4ba78; }
+            #exclusionFiles button svg:last-child { margin-left:auto; color:#aaa; }
+            #exclusionFiles > div:has(:checked) { background:#90baff12; }
+            #exclusionFiles small { font-size:11px; color:#b3cdf4; white-space:nowrap; }
+            #exclusionFiles small[data-action=delete] { color:#ff9999; }
+            #gameExclusions footer p { flex:1; font-size:12px; }
+            #exclusionError:empty { display:none; }
+            #exclusionError:not(:empty) + p { display:none; }
+            #gameExclusions #exclusionUp:disabled { display:none; }
+            #gameExclusions #exclusionLocation { font-size:12px; color:#c8cbd3; }
+            #gameExclusions header p { margin-top:4px; font-size:12px; }
+            #gameExclusions #exclusionFolder { font-size:12px; }
+            #exclusionFiles .update-mark { display:flex; flex:none; }
+            #exclusionFiles .update-mark svg { color:#91c5ff; width:19px; height:19px; }
+            #exclusionFiles .update-mark[data-action="delete"] svg { color:#ff858e; }
+            #exclusionFiles .update-mark[data-action="date"] svg { color:#e4ba78; }
+            #exclusionFiles .update-mark[data-action="mkdir"] svg { color:#8ed6ae; }
+            #exclusionStatus { font-size:12px; color:#b9c9de; }
+            #gameExclusions #exclusionLocation { white-space:normal; overflow-wrap:anywhere; }
+            body.frame-custom #gameExclusions { padding-top:52px; }
+        </style>
+        <dialog id="gameExclusions" aria-labelledby="exclusionTitle">
+            <header><div><h2 id="exclusionTitle">Исключения из обновления</h2><div id="exclusionFolder"></div></div>
+            </header>
+            <main>
+                <section class="file-pane">
+                    <div><strong>Файлы сборки</strong><span id="exclusionStatus"></span></div>
+                    <div class="file-tools">
+                        <button id="exclusionUp" onclick="browseExclusions(exclusionDir.split('/').slice(0,-1).join('/'))">Назад</button>
+                        <span id="exclusionLocation"></span>
+                        <input id="exclusionSearch" placeholder="Поиск в папке" oninput="renderExclusions()">
+                    </div>
+                    <div id="exclusionFiles"></div>
+                </section>
+                <section><strong id="exclusionCount"></strong><div id="exclusionList"></div></section>
+            </main>
+            <footer><div id="exclusionError" role="alert"></div><p>Отметьте файлы и папки, которые нужно пропускать при обновлении и починке.</p>
+                <button onclick="exclusionsPanel.close()">Отмена</button>
+                <button id="exclusionApply" onclick="browseExclusions('', true)">Применить</button>
+            </footer>
+        </dialog>
         <dialog class="folder-modal" id="folderModal" aria-labelledby="folderModalTitle">
             <div class="folder-modal-header">
                 <div class="folder-modal-title" id="folderModalTitle">Управление папками</div>
@@ -11398,6 +11518,22 @@
         let _peekRunning = false;
         let _peekT1 = 0, _peekT2 = 0; // таймеры подмигивания (гасятся при открытии панели)
 
+        // При закрытии кнопка проезжает под курсором. Раскрываем подпись
+        // только при движении указателя по уже остановившейся кнопке.
+        for (const handle of document.querySelectorAll('.news-handle, .patch-handle')) {
+            const panel = handle.parentElement;
+            handle.addEventListener('click', event => {
+                if (document.body.classList.contains('layout-edit-mode')) event.stopImmediatePropagation();
+            }, true);
+            handle.addEventListener('pointermove', event => {
+                if (event.pointerType === 'touch' || panel.matches('.open, .peek-anim, .news-away')) return;
+                if (panel.getAnimations().some(a => a.transitionProperty === 'transform')) return;
+                handle.classList.add('handle-hover');
+            });
+            handle.addEventListener('pointerleave', () => handle.classList.remove('handle-hover'));
+            handle.addEventListener('click', () => handle.classList.remove('handle-hover'));
+        }
+
         function toggleNewsPanel() {
             const panel = document.querySelector('.right-panel');
             _newsPanelOpen = !_newsPanelOpen;
@@ -11941,7 +12077,7 @@
             wrap.style.display = 'flex';
             wrap.classList.add('pulse');
             wrap.style.opacity = '1';
-            wrap.style.pointerEvents = '';
+            wrap.disabled = false;
             wrap.title = (_installActionBtn && _installActionBtn !== 'no-path' && _installActionBtn.info.message)
                 || 'Требуется установка лаунчера';
             if (typeof refreshLucideIcons === 'function') refreshLucideIcons();
@@ -12387,7 +12523,7 @@
             const checkSeq = ++_installActionCheckSeq;
             _installActionCheckPending = true;
             _installActionBtn = null;
-            wrap.style.pointerEvents = 'none';
+            wrap.disabled = true;
 
             if (!pathsConfigured) {
                 _installActionBtn = 'no-path';
@@ -12405,7 +12541,7 @@
             wrap.style.display = 'flex';
             wrap.classList.remove('pulse');
             wrap.style.opacity = '1';
-            wrap.style.pointerEvents = 'none';
+            wrap.disabled = true;
             wrap.title = 'Проверяем файлы игры — это может занять пару минут';
             icon.style.display = '';
             icon.innerHTML = '<i data-lucide="loader"></i>';
@@ -12455,7 +12591,7 @@
                         wrap.style.display = 'flex';
                         wrap.classList.add('pulse');
                         wrap.style.opacity = '1';
-                        wrap.style.pointerEvents = '';
+                        wrap.disabled = false;
                         wrap.title = result.message || 'Требуется установка патчей';
                         if (typeof refreshLucideIcons === 'function') refreshLucideIcons();
                         _installActionCheckPending = false;
@@ -12471,7 +12607,7 @@
             _installActionBtn = null;
             _installActionCheckPending = false;
             wrap.style.display = 'none';
-            wrap.style.pointerEvents = '';
+            wrap.disabled = false;
             wrap.classList.remove('pulse');
         }
 
@@ -15777,14 +15913,15 @@
                 wrap.style.removeProperty('background');
                 wrap.style.removeProperty('border-color');
                 wrap.style.removeProperty('opacity');
-                wrap.style.removeProperty('pointer-events');
-                wrap.classList.remove('pulse');
+                wrap.disabled = false;
+                wrap.classList.remove('pulse', 'downloading');
             }
             if (icon) {
                 icon.style.display = '';
                 icon.innerHTML = '<i data-lucide="download"></i>';
             }
             if (label) {
+                label.textContent = 'Обновить';
                 label.style.removeProperty('font-family');
                 label.style.removeProperty('font-size');
                 label.style.display = '';
@@ -15800,8 +15937,8 @@
             const icon = document.getElementById('patchHandleIcon');
             const label = document.getElementById('updateBtnText');
 
-            wrap.style.pointerEvents = 'none';
-            wrap.style.opacity = '0.85';
+            wrap.disabled = true;
+            wrap.classList.add('downloading');
             wrap.style.setProperty('--patch-progress', '0%');
             icon.style.display = 'none';
             label.style.fontFamily = "'Consolas', monospace";
@@ -15810,7 +15947,7 @@
 
             // Коллбэк прогресса для inline (регистрируется в хабе)
             _patchHandleProgressCb = function(data) {
-                const pct = data.progress || 0;
+                const pct = Math.min(100, Math.max(0, Math.round(data.progress) || 0));
                 wrap.style.setProperty('--patch-progress', pct + '%');
                 label.textContent = pct + '%';
 
@@ -15818,9 +15955,7 @@
                     wrap.style.setProperty('--patch-progress', '100%');
                     wrap.style.background = 'rgba(130, 220, 150, 0.42)';
                     wrap.style.borderColor = 'rgba(130, 220, 150, 0.55)';
-                    // Контр-вращаем галочку: у .patch-handle-label стоит
-                    // transform: rotate(180deg), из-за чего «✓» рисуется вверх ногами.
-                    label.innerHTML = '<span style="display:inline-block;writing-mode:horizontal-tb;transform:rotate(180deg);">✓</span>';
+                    label.textContent = '✓';
                     label.style.fontSize = '16px';
                     showNotification('<i data-lucide="check-circle"></i> Обновление установлено!', 'success');
                     setTimeout(() => {
@@ -16299,54 +16434,72 @@
             if (!container) return;
             const notification = document.createElement('div');
             notification.className = `notification ${type}`;
-            notification.innerHTML = message;
-            if (type === 'error') {
-                const raw = notification.textContent.trim();
-                const explanation = explainTechnicalError(raw);
-                if (explanation) {
-                    notification.replaceChildren(document.createTextNode(explanation));
-                    const details = document.createElement('details');
-                    const summary = document.createElement('summary');
-                    summary.textContent = 'Технические детали';
-                    const body = document.createElement('div');
-                    body.textContent = raw;
-                    body.style.cssText = 'overflow-wrap:anywhere;user-select:text;font-size:11px;margin-top:5px;';
-                    details.append(summary, body);
-                    details.addEventListener('click', e => e.stopPropagation());
-                    notification.appendChild(details);
-                    duration = Math.max(duration, 9000);
-                }
+            // Старые вызовы передают значок в начале строки. Остальное — только текст.
+            const source = String(message ?? '');
+            const prefix = source.match(/^\s*<i data-lucide="([a-z0-9-]+)"><\/i>\s*/);
+            const raw = source.slice(prefix?.[0].length || 0).replace(/&(amp|lt|gt|quot|#39);/g,
+                (_, key) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[key]);
+            const explanation = type === 'error' && explainTechnicalError(raw);
+            const icons = { success: 'check', error: 'alert-circle', warning: 'alert-triangle', info: 'info' };
+            notification.innerHTML = `
+                <div class="notice-clip"><div class="notice-card">
+                    <span class="notice-icon" aria-hidden="true"><i data-lucide="${prefix?.[1] || icons[type] || 'info'}"></i></span>
+                    <div class="notice-message"><button type="button" class="notice-dismiss"></button></div>
+                    <span class="notice-time"></span>
+                </div></div>`;
+            const content = notification.querySelector('.notice-message');
+            const dismiss = content.querySelector('.notice-dismiss');
+            dismiss.textContent = explanation || raw;
+            dismiss.setAttribute('aria-label', dismiss.textContent + '. Закрыть уведомление');
+            let details;
+            if (explanation) {
+                details = document.createElement('details');
+                const summary = document.createElement('summary');
+                summary.textContent = 'Технические детали';
+                const body = document.createElement('div');
+                body.textContent = raw;
+                details.append(summary, body);
+                details.addEventListener('click', e => e.stopPropagation());
+                content.appendChild(details);
+                duration = Math.max(duration, 9000);
             }
             container.appendChild(notification);
+            refreshLucideIcons();
 
-            let isClosing = false;
-            let autoCloseTimer = null;
-
-            const closeNotification = () => {
-                if (isClosing) return;
-                isClosing = true;
-
-                // Отменяем автозакрытие если оно ещё не сработало
-                if (autoCloseTimer) clearTimeout(autoCloseTimer);
-
-                notification.style.animation = 'slideOut 0.3s ease-out forwards';
-                setTimeout(() => notification.remove(), 300);
+            const total = duration > 0 ? duration : (type === 'error' ? 6000 : 3000);
+            const bar = notification.querySelector('.notice-time');
+            let remaining = total;
+            let started, timer;
+            const close = () => {
+                if (notification.classList.contains('dismissing')) return;
+                clearTimeout(timer);
+                notification.classList.add('dismissing');
+                Promise.allSettled(notification.getAnimations().map(a => a.finished))
+                    .then(() => notification.remove());
             };
-
-            // Закрытие по клику
-            notification.addEventListener('click', closeNotification);
-
-            // Автозакрытие: явная длительность (3-й аргумент, его уже передают
-            // ~15 вызовов) > ошибки 6 с (длинный текст) > обычные 3 с
-            autoCloseTimer = setTimeout(
-                closeNotification,
-                duration > 0 ? duration : (type === 'error' ? 6000 : 3000)
-            );
-            const details = notification.querySelector('details');
-            if (details) details.addEventListener('toggle', () => {
-                clearTimeout(autoCloseTimer);
-                if (!details.open) autoCloseTimer = setTimeout(closeNotification, 9000);
-            });
+            const syncTimer = () => {
+                if (notification.classList.contains('dismissing')) return;
+                const paused = details?.open || notification.matches(':hover') || notification.querySelector(':focus-visible');
+                if (paused && timer) {
+                    clearTimeout(timer);
+                    timer = null;
+                    remaining = Math.max(0, remaining - (performance.now() - started));
+                    bar.style.transition = 'none';
+                    bar.style.transform = `scaleX(${remaining / total})`;
+                } else if (!paused && !timer) {
+                    started = performance.now();
+                    timer = setTimeout(close, remaining);
+                    void bar.offsetWidth;
+                    bar.style.transition = `transform ${remaining}ms linear`;
+                    bar.style.transform = 'scaleX(0)';
+                }
+            };
+            notification.addEventListener('click', close);
+            for (const event of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) {
+                notification.addEventListener(event, syncTimer);
+            }
+            details?.addEventListener('toggle', syncTimer);
+            syncTimer();
 
             _sfxPlay(type === 'error' ? 'error' : type === 'success' ? 'success' : 'info');
         }
@@ -18273,6 +18426,190 @@
                 : 'Игровые файлы: обычная графика (default)', 'info');
         }
 
+        const exclusionsPanel = document.getElementById('gameExclusions');
+        let exclusionRoot, exclusionDir, exclusionEntries, exclusionPaths;
+
+        let updatePreview = null;
+        let previewRequest = 0;
+
+        async function previewUpdates(result) {
+            const request = ++previewRequest;
+            exclusionStatus.textContent = 'Проверяем файлы…';
+            try {
+                const report = result || await window.pywebview.api.check_update_api(null, true);
+                if (request !== previewRequest || !exclusionsPanel.open) return;
+                if (!report.success) throw new Error(report.message || 'Ошибка проверки');
+                if (report.root !== exclusionRoot) throw new Error('Сборка изменилась. Откройте список заново.');
+                updatePreview = report.changes;
+                renderExclusions();
+            } catch (error) {
+                if (request !== previewRequest) return;
+                exclusionStatus.textContent = 'Ошибка проверки';
+                exclusionError.textContent = String(error);
+            }
+        }
+
+        async function openExclusions(report) {
+            previewRequest++;
+            updatePreview = null;
+            exclusionStatus.textContent = '';
+            exclusionRoot = null;
+            exclusionPaths = new Set();
+            exclusionEntries = [];
+            exclusionDir = '';
+            exclusionSearch.value = '';
+            exclusionFolder.textContent = 'Загрузка…';
+            renderExclusions();
+            exclusionsPanel.showModal();
+            await browseExclusions('');
+            if (exclusionRoot) previewUpdates(report);
+        }
+
+        async function browseExclusions(dir, save = false) {
+            if (exclusionsPanel.inert) return;
+            exclusionsPanel.inert = true;
+            exclusionError.textContent = '';
+            try {
+                const action = save ? 'save' : exclusionRoot ? 'browse' : 'list';
+                const result = await window.pywebview.api.game_exclusions(action, dir, exclusionRoot,
+                    save ? Array.from(exclusionPaths) : null);
+                if (save) {
+                    exclusionsPanel.close();
+                    showNotification('Исключения сохранены', 'success');
+                    return;
+                }
+                if (!exclusionRoot) exclusionPaths = new Set(result.paths);
+                exclusionRoot = result.root;
+                exclusionFolder.textContent = result.folder;
+                exclusionDir = dir;
+                exclusionSearch.value = '';
+                exclusionEntries = result.entries.sort((a,b) => Number(b.dir) - Number(a.dir)
+                    || a.name.localeCompare(b.name, 'ru', {numeric:true}));
+                renderExclusions();
+                exclusionFiles.scrollTop = 0;
+            } catch (error) {
+                exclusionError.textContent = String(error);
+            } finally {
+                exclusionsPanel.inert = false;
+            }
+        }
+
+        function renderExclusions() {
+            exclusionApply.disabled = !exclusionRoot;
+            exclusionUp.disabled = !exclusionDir;
+            exclusionLocation.textContent = exclusionDir || 'Папка игры';
+            exclusionCount.textContent = 'Исключения (' + exclusionPaths.size + ')';
+            exclusionList.replaceChildren();
+            exclusionFiles.replaceChildren();
+            const query = exclusionSearch.value.toLowerCase();
+            const selected = new Set(Array.from(exclusionPaths, p => p.toLowerCase()));
+            const children = new Map(exclusionEntries.map(item => [item.name.toLowerCase(), item]));
+            const marks = new Map();
+            const actions = {
+                download: ['download', 'Скачать файл'],
+                delete: ['trash-2', 'Удалить файл'],
+                date: ['clock', 'Исправить дату файла'],
+                mkdir: ['folder-plus', 'Создать папку']
+            };
+            const prefix = exclusionDir ? exclusionDir.toLowerCase() + '/' : '';
+            let pending = 0;
+            for (const change of updatePreview || []) {
+                const key = change.path.toLowerCase();
+                let parent = key;
+                while (parent && !selected.has(parent)) {
+                    parent = parent.includes('/') ? parent.slice(0, parent.lastIndexOf('/')) : '';
+                }
+                if (parent) continue;
+                pending++;
+                if (!key.startsWith(prefix)) continue;
+                const parts = change.path.slice(prefix.length).split('/');
+                const child = parts[0].toLowerCase();
+                const dir = parts.length > 1 || change.action === 'mkdir';
+                if (!children.has(child)) children.set(child, {name:parts[0], dir, planned:true});
+                if (!marks.has(child)) marks.set(child, new Set());
+                marks.get(child).add(change.action);
+            }
+            if (updatePreview) exclusionStatus.textContent = pending ? 'Изменений: ' + pending : 'Изменений нет';
+            for (const item of children.values()) {
+                const child = item.name.toLowerCase();
+                if (!child.includes(query)) continue;
+                const path = exclusionDir ? exclusionDir + '/' + item.name : item.name;
+                const key = path.toLowerCase();
+                const inherited = Array.from(selected).some(p => key.startsWith(p + '/'));
+                const row = document.createElement('div');
+                const check = document.createElement('input');
+                check.type = 'checkbox';
+                check.checked = selected.has(key) || inherited;
+                check.disabled = inherited;
+                if (item.dir && !check.checked) {
+                    check.indeterminate = Array.from(selected).some(p => p.startsWith(key + '/'));
+                }
+                check.setAttribute('aria-label', 'Исключить ' + path);
+                check.onchange = () => {
+                    if (check.checked) {
+                        for (const p of exclusionPaths) {
+                            if (p.toLowerCase().startsWith(key + '/')) exclusionPaths.delete(p);
+                        }
+                        exclusionPaths.add(path);
+                    } else {
+                        for (const p of exclusionPaths) if (p.toLowerCase() === key) exclusionPaths.delete(p);
+                    }
+                    renderExclusions();
+                };
+                const name = document.createElement(item.dir ? 'button' : 'label');
+                name.textContent = item.name;
+                if (item.dir) name.onclick = () => {
+                    if (!item.planned) return browseExclusions(path);
+                    exclusionDir = path;
+                    exclusionEntries = [];
+                    exclusionSearch.value = '';
+                    renderExclusions();
+                };
+                else name.onclick = () => check.click();
+                row.append(check, name);
+                for (const [action, [icon, description]] of Object.entries(actions)) {
+                    if (!marks.get(child)?.has(action)) continue;
+                    const mark = document.createElement('span');
+                    mark.className = 'update-mark';
+                    mark.dataset.action = action;
+                    mark.title = item.dir ? 'В папке: ' + description.toLowerCase() : description;
+                    mark.setAttribute('role', 'img');
+                    mark.setAttribute('aria-label', mark.title);
+                    const symbol = document.createElement('i');
+                    symbol.dataset.lucide = icon;
+                    mark.append(symbol);
+                    row.append(mark);
+                }
+                {
+                    const icon = document.createElement('i');
+                    icon.dataset.lucide = item.dir ? 'folder' : 'file';
+                    name.prepend(icon);
+                    if (item.dir) {
+                        const arrow = document.createElement('i');
+                        arrow.dataset.lucide = 'chevron-right';
+                        name.append(arrow);
+                    }
+                }
+                exclusionFiles.append(row);
+            }
+            if (!exclusionFiles.childElementCount && exclusionRoot) {
+                exclusionFiles.textContent = query ? 'Ничего не найдено' : 'Папка пуста';
+            }
+            refreshLucideIcons();
+            for (const path of exclusionPaths) {
+                const row = document.createElement('div');
+                const remove = document.createElement('button');
+                remove.textContent = 'Убрать';
+                remove.onclick = () => {
+                    exclusionPaths.delete(path);
+                    renderExclusions();
+                };
+                row.append(path, remove);
+                exclusionList.append(row);
+            }
+            if (!exclusionPaths.size) exclusionList.textContent = 'Отметьте файлы или папки слева';
+        }
+
         function applyGameUpdateFuture() {
             const cb = document.getElementById('gameUpdateFutureCheck');
             if (cb) cb.checked = gameUpdateFutureEnabled();
@@ -18409,13 +18746,14 @@
                     showNotification('Сначала укажи папку игры', 'error');
                     return;
                 }
-                const r = await window.pywebview.api.check_update_api(gamePath);
+                const r = await window.pywebview.api.check_update_api(gamePath, true);
                 if (r && r.success) {
+                    if (r.changes?.length) await openExclusions(r);
                     if (r.needs_update) {
                         showNotification('<i data-lucide="download"></i> ' + (r.message || 'Требуется обновление'), 'info');
                         // Тот же поток, что и у кнопки «Обновить» на главной
                         if (typeof checkLauncherInstallation === 'function') checkLauncherInstallation(true, gamePath);
-                    } else {
+                    } else if (!r.changes?.length) {
                         showNotification('<i data-lucide="check-circle"></i> ' + (r.message || 'Игра в актуальном состоянии'), 'success');
                     }
                     if (typeof refreshLucideIcons === 'function') refreshLucideIcons();
@@ -20409,6 +20747,7 @@
             const rate = _animSpeedRate();
             const applied = rate === 0 ? 1000 : rate;
             for (const a of document.getAnimations()) {
+                if (a.effect?.target?.classList?.contains('notice-time')) continue;
                 try { a.playbackRate = applied; } catch (e) {}
             }
             // Новые переходы появляются после смены стиля. В WebView2
@@ -20427,6 +20766,7 @@
             const rate = _animSpeedRate();
             if (rate === 1 || rate === 1000) return;
             for (const a of document.getAnimations()) {
+                if (a.effect?.target?.classList?.contains('notice-time')) continue;
                 if (a.playbackRate !== rate) {
                     try { a.playbackRate = rate; } catch (e) {}
                 }
@@ -20469,7 +20809,7 @@
             const rate = _animSpeedRate();
             if (rate === 1) return;
             const el = e && e.target;
-            if (!el || typeof el.getAnimations !== 'function') return;
+            if (!el || el.classList?.contains('notice-time') || typeof el.getAnimations !== 'function') return;
             const applied = rate === 0 ? 1000 : rate;
             try {
                 el.getAnimations().forEach(a => { a.playbackRate = applied; });
@@ -22436,6 +22776,7 @@
         function _layoutDefault() {
             return {
                 v: LAYOUT_VERSION,
+                news: { style: 'compact' },
                 menu: { x: 50, y: 50 },
                 profiles: { x: 50, y: 0 },
                 status: { x: 50, y: 100, style: 'pill' }
@@ -22464,6 +22805,7 @@
                 ? { x: 50, y: 0, style: 'pill' } : base.status;
             return {
                 v: LAYOUT_VERSION,
+                news: { style: raw.news?.style === 'classic' ? 'classic' : 'compact' },
                 menu: {
                     x: _layoutNum(menu.x, base.menu.x),
                     y: _layoutNum(menu.y, base.menu.y),
@@ -22508,7 +22850,7 @@
                 // «Внизу/Вверху» у профиля без своего layout меню «прыгало
                 // в центр» и сохранялось (аудит Ф3 14.11).
                 const l = JSON.parse(JSON.stringify(g));
-                ['menu', 'profiles', 'status'].forEach(k => {
+                ['menu', 'profiles', 'status', 'news'].forEach(k => {
                     if (p.layout[k] && typeof p.layout[k] === 'object') {
                         Object.assign(l[k] || (l[k] = {}), p.layout[k]);
                     }
@@ -22611,6 +22953,7 @@
         }
 
         function _layoutApplyToDom(layout, syncNews) {
+            document.querySelector('.right-panel')?.classList.toggle('news-classic', layout.news?.style === 'classic');
             const menu = document.querySelector('.left-panel');
             const prof = document.getElementById('profilesHoverWidget');
             const bar = document.getElementById('statusBar');
@@ -23061,7 +23404,7 @@
         })();
 
         /* ── Контекстное меню (ПКМ по объекту раскладки) ── */
-        const LAYOUT_CTX_NAMES = { menu: 'Меню', profiles: 'Кнопка профилей', status: 'Статус-строка' };
+        const LAYOUT_CTX_NAMES = { news: 'Новости и обновления', menu: 'Меню', profiles: 'Кнопка профилей', status: 'Статус-строка' };
 
         function _layoutObjCompact(kind) {
             if (kind === 'menu') return document.documentElement.classList.contains('compact-menu');
@@ -23077,20 +23420,29 @@
         function _layoutCtxOpen(kind, ev) {
             const m = document.getElementById('layoutCtxMenu');
             if (!m || !_layoutDraft) return;
-            const hidden = _layoutObjHidden(kind);
-            const items = [
-                { act: 'hide', label: hidden ? 'Показать' : 'Скрыть' }
-            ];
-            if (kind === 'status' && _layoutDraft.status) {
-                // Два вида строки: «остров» парит с отступом от края,
-                // «пилюля» прижата к краю — выбирается здесь же
-                items.push({ act: 'style', label: 'Вид — ' + (_layoutDraft.status.style === 'strip' ? 'полуостров' : 'остров') });
+            let items;
+            if (kind === 'news') {
+                const classic = _layoutDraft.news?.style === 'classic';
+                items = [
+                    { act: 'compact', label: 'Компактные кнопки' + (classic ? '' : ' ✓') },
+                    { act: 'classic', label: 'Классические вкладки' + (classic ? ' ✓' : '') }
+                ];
+            } else {
+                const hidden = _layoutObjHidden(kind);
+                items = [
+                    { act: 'hide', label: hidden ? 'Показать' : 'Скрыть' }
+                ];
+                if (kind === 'status' && _layoutDraft.status) {
+                    // Два вида строки: «остров» парит с отступом от края,
+                    // «пилюля» прижата к краю — выбирается здесь же
+                    items.push({ act: 'style', label: 'Вид — ' + (_layoutDraft.status.style === 'strip' ? 'полуостров' : 'остров') });
+                }
+                items.push(
+                    { act: 'compact', label: 'Компакт — ' + (_layoutObjCompact(kind) ? 'вкл' : 'выкл') },
+                    { act: 'classic', label: 'Классика' },
+                    { act: 'snap', label: 'Автопритяжение к краям — ' + (_layoutSnapEnabled() ? 'вкл' : 'выкл') }
+                );
             }
-            items.push(
-                { act: 'compact', label: 'Компакт — ' + (_layoutObjCompact(kind) ? 'вкл' : 'выкл') },
-                { act: 'classic', label: 'Классика' },
-                { act: 'snap', label: 'Автопритяжение к краям — ' + (_layoutSnapEnabled() ? 'вкл' : 'выкл') }
-            );
             m.dataset.kind = kind;
             m.innerHTML = '<div class="layout-ctx-title">' + LAYOUT_CTX_NAMES[kind] + '</div>' +
                 items.map(it => '<button class="layout-ctx-item" data-act="' + it.act + '">' + it.label + '</button>').join('');
@@ -23111,6 +23463,12 @@
             const m = document.getElementById('layoutCtxMenu');
             const kind = m ? m.dataset.kind : null;
             if (!kind || !_layoutDraft) { _layoutCtxClose(); return; }
+            if (kind === 'news') {
+                _layoutDraft.news = { style: act === 'classic' ? 'classic' : 'compact' };
+                _layoutApplyToDom(_layoutDraft, true);
+                _layoutCtxClose();
+                return;
+            }
             const el = kind === 'menu' ? document.querySelector('.left-panel')
                 : (kind === 'status' ? document.getElementById('statusBar')
                     : document.getElementById('profilesHoverWidget'));
@@ -23155,6 +23513,7 @@
             if (e.target.closest && e.target.closest('.left-panel')) kind = 'menu';
             else if (e.target.closest && e.target.closest('#statusBar')) kind = 'status';
             else if (e.target.closest && e.target.closest('#profilesHoverWidget')) kind = 'profiles';
+            else if (e.target.closest?.('.news-handle, .patch-handle')) kind = 'news';
             if (!kind) { _layoutCtxClose(); return; }
             e.preventDefault();
             e.stopPropagation();
@@ -23314,7 +23673,6 @@
 
         function updateRightPanelPosition(leftPanelPos) {
             const rightPanel = document.querySelector('.right-panel');
-            const newsHandle = document.querySelector('.news-handle');
             if (!rightPanel) return;
             const wasOpen = rightPanel.classList.contains('open');
             rightPanel.classList.remove('open', 'peek-anim');
@@ -23330,14 +23688,6 @@
                 rightPanel.style.borderLeft = 'none';
                 rightPanel.style.borderRight = '1px solid rgba(255,255,255,0.1)';
                 rightPanel.classList.add('news-left');
-                if (newsHandle) {
-                    newsHandle.style.left = 'auto';
-                    newsHandle.style.right = '0';
-                    // rotate затирал translateY(-50%) из CSS — язычок съезжал
-                    // на полвысоты (аудит Ф2); rotate нужен, чтобы визуально
-                    // перевернуть скругление/бордер на зеркальную сторону
-                    newsHandle.style.transform = 'translateY(-50%) rotate(180deg)';
-                }
             } else {
                 rightPanel.style.right = '';
                 rightPanel.style.left = '';
@@ -23346,11 +23696,6 @@
                 rightPanel.style.borderLeft = '';
                 rightPanel.style.borderRight = '';
                 rightPanel.classList.remove('news-left');
-                if (newsHandle) {
-                    newsHandle.style.left = '';
-                    newsHandle.style.right = '';
-                    newsHandle.style.transform = '';
-                }
             }
             if (wasOpen) rightPanel.classList.add('open');
             // Фиксируем новый transform без перехода и возвращаем transition

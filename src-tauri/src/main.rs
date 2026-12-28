@@ -221,6 +221,7 @@ fn main() {
             launcher::export_patches,
             launcher::import_patches,
             launcher::install_patches_file,
+            launcher::game_exclusions,
             launcher::check_update_api,
             launcher::download_update_api,
             launcher::install_game_api,

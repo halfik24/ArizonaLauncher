@@ -59,9 +59,22 @@ pub struct Flat {
 }
 
 pub fn flatten(root: &Root, future: bool) -> Flat {
+    flatten_filtered(root, future, &[])
+}
+
+pub fn flatten_filtered(root: &Root, future: bool, excluded: &[String]) -> Flat {
     let want = if future { "future" } else { "default" };
     let mut out = Flat::default();
     walk(&root.data, "", "", want, false, &mut out);
+    if !excluded.is_empty() {
+        let paths: Vec<_> = excluded.iter().map(|p| p.replace('\\', "/").to_lowercase()).collect();
+        out.entries.retain(|entry| {
+            let rel = entry.rel.replace('\\', "/").to_lowercase();
+            !paths.iter().any(|path| {
+                rel == *path || rel.strip_prefix(path).is_some_and(|tail| tail.starts_with('/'))
+            })
+        });
+    }
     for e in &out.entries {
         if e.res {
             out.res_entries += 1;

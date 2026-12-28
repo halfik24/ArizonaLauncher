@@ -5326,6 +5326,84 @@ fn canonicalize_norm(p: &Path) -> std::io::Result<PathBuf> {
 /// Если путь вообще не существует (файл переименовали/удалили), но он с
 /// расширением — считаем это путём до exe и берём родителя, иначе все
 /// файлы манифеста «не найдутся» и проверка потребует качать всё.
+type Exclusions = std::collections::BTreeMap<String, Vec<String>>;
+
+fn exclusion_key(target: &std::path::Path) -> String {
+    target.canonicalize().unwrap_or_else(|_| target.to_owned())
+        .to_string_lossy().to_lowercase()
+}
+
+fn read_exclusions(state: &AppState) -> Result<Exclusions, String> {
+    match std::fs::read(state.config_path.with_file_name("game-exclusions.json")) {
+        Ok(data) => serde_json::from_slice(&data).map_err(|e| e.to_string()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Exclusions::new()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+fn excluded_paths(state: &AppState, target: &std::path::Path) -> Result<Vec<String>, String> {
+    Ok(read_exclusions(state)?.remove(&exclusion_key(target)).unwrap_or_default())
+}
+
+#[tauri::command]
+pub async fn game_exclusions(
+    state: State<'_, AppState>, action: String, paths: Option<Vec<String>>,
+    path: Option<String>, root: Option<String>,
+) -> Result<serde_json::Value, String> {
+    let target = resolve_game_target(&util::game_path(&state))
+        .ok_or("Сначала выберите папку игры")?;
+    let key = exclusion_key(&target);
+    if action != "list" && root.as_deref() != Some(&key) {
+        return Err("Папка игры изменилась. Откройте список заново".into());
+    }
+    let base = target.canonicalize().map_err(|e| e.to_string())?;
+    let mut entries = Vec::new();
+    if action == "list" || action == "browse" {
+        let dir = base.join(path.as_deref().unwrap_or_default())
+            .canonicalize().map_err(|e| e.to_string())?;
+        if !dir.starts_with(&base) {
+            return Err("Папка за пределами сборки".into());
+        }
+        for item in std::fs::read_dir(dir).map_err(|e| e.to_string())? {
+            let item = item.map_err(|e| e.to_string())?;
+            let kind = item.file_type().map_err(|e| e.to_string())?;
+            if kind.is_dir() || kind.is_file() {
+                entries.push(serde_json::json!({
+                    "name": item.file_name().to_string_lossy(), "dir": kind.is_dir()
+                }));
+            }
+        }
+    } else if action != "save" {
+        return Err("Неизвестное действие".into());
+    }
+    let guard = state.game_update_cancel.lock().map_err(|e| e.to_string())?;
+    if action == "save" && guard.is_some() {
+        return Err("Дождитесь окончания обновления".into());
+    }
+    let mut all = read_exclusions(&state)?;
+    let list = all.entry(key.clone()).or_default();
+    if action == "save" {
+        let selected = paths.ok_or("Нет списка исключений")?;
+        // Нового файла из плана обновления ещё может не быть на диске.
+        for entry in &selected {
+            if entry.is_empty() || entry.contains('\\') || entry.contains(':')
+                || entry.split('/').any(|part| matches!(part, "" | "." | "..")) {
+                return Err("Некорректный путь".into());
+            }
+        }
+        *list = selected;
+    }
+    let result = serde_json::json!({"root":key,"folder":target,"paths":list,"entries":entries});
+    if action == "save" {
+        let file = state.config_path.with_file_name("game-exclusions.json");
+        let temp = file.with_extension("tmp");
+        std::fs::write(&temp, serde_json::to_vec_pretty(&all).map_err(|e| e.to_string())?)
+            .map_err(|e| e.to_string())?;
+        std::fs::rename(temp, file).map_err(|e| e.to_string())?;
+    }
+    Ok(result)
+}
+
 fn resolve_game_target(gp: &str) -> Option<PathBuf> {
     if gp.is_empty() {
         return None;
@@ -5417,6 +5495,7 @@ impl Drop for HeavyJobGuard<'_> {
 pub async fn check_update_api(
     state: State<'_, AppState>,
     game_path: Option<String>,
+    preview: Option<bool>,
 ) -> Result<serde_json::Value, String> {
     let gp = game_path
         .filter(|s| !s.trim().is_empty())
@@ -5429,6 +5508,7 @@ pub async fn check_update_api(
         mode: Mode::Check,
         cdn_main: engine::DEFAULT_CDN_MAIN.into(),
         cdn_reserve: engine::DEFAULT_CDN_RESERVE.into(),
+        excluded: excluded_paths(&state, &target)?,
         target,
         // Вариант графики: ручной переключатель из настроек.
         future: game_update_future(&state),
@@ -5448,6 +5528,25 @@ pub async fn check_update_api(
     )
     .await
     .map_err(|e| format!("{e:#}"))?;
+
+    let mut changes = Vec::new();
+    if preview == Some(true) {
+        use crate::game_update::verify::Action;
+        for item in &plan.items {
+            let action = match item.action {
+                Action::Download => "download",
+                Action::Delete => "delete",
+                Action::DateFix => "date",
+                Action::Mkdir => "mkdir",
+            };
+            changes.push(serde_json::json!({
+                "path": item.entry.rel.replace('\\', "/"),
+                "action": action,
+                "size": item.entry.size,
+                "reason": item.reason,
+            }));
+        }
+    }
 
     let needs_update = plan.download_count > 0;
     let message = if needs_update {
@@ -5470,6 +5569,8 @@ pub async fn check_update_api(
         "needs_update": needs_update,
         "message": message,
         "files": plan.download_count,
+        "root": exclusion_key(&job.target),
+        "changes": changes,
         "bytes": plan.download_bytes,
         "date_fix": plan.date_fix,
         "mkdir": plan.mkdir_count,
@@ -5513,6 +5614,7 @@ fn spawn_game_job(
             "message": "Игра запущена — закрой её перед установкой/обновлением"
         }));
     }
+    let excluded = excluded_paths(state, &target)?;
     let (cancel, pause) = claim_game_job(state)?;
 
     let job = Job {
@@ -5520,6 +5622,7 @@ fn spawn_game_job(
         cdn_main: engine::DEFAULT_CDN_MAIN.into(),
         cdn_reserve: engine::DEFAULT_CDN_RESERVE.into(),
         target: target.clone(),
+        excluded,
         future,
         documents: state.documents_path.clone(),
         // Лимит качки из настроек (0 — без лимита).

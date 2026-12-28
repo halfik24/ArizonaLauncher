@@ -41,6 +41,7 @@ pub struct Job {
     pub cdn_main: String,
     pub cdn_reserve: String,
     pub target: PathBuf,
+    pub excluded: Vec<String>,
     /// true -> variant "future" (новая графика)
     pub future: bool,
     /// Папка Documents для кэша хэшей (game_update_state.json)
@@ -124,7 +125,7 @@ pub async fn build_plan(
 
     let root =
         downloader::fetch_manifest(http, &job.cdn_main, &job.cdn_reserve, &log, cancel).await?;
-    let flat = manifest::flatten(&root, job.future);
+    let flat = manifest::flatten_filtered(&root, job.future, &job.excluded);
     for entry in &flat.entries {
         confined_join(&job.target, &entry.rel)?;
     }
