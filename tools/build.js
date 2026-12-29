@@ -7,9 +7,7 @@
  *   2. запускает `tauri build`;
  *   3. возвращает исходную версию (базовую или теговую) — даже если сборка упала.
  *
- * Шаг 3 важен: без него каждый билд подмазывал бы 5 файлов таймстемпом,
- * и рабочее дерево оставалось грязным (легко закоммитить случайно).
- * Базовый релиз и артефакт используют версию 2.0.0.
+ * Базовую версию берём из set-version.js.
  *
  * Использование: npm run build  (любые аргументы уходят в tauri build)
  */
@@ -23,8 +21,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const SET_VERSION = path.join(__dirname, 'set-version.js');
 const CONF = path.join(ROOT, 'src-tauri', 'tauri.conf.json');
-// База должна совпадать с BASE в set-version.js (там основная точка правды).
-const BASE = '2.0.1';
+const { BASE } = require(SET_VERSION);
 
 /** Запуск node-скрипта; падение сборки не должно мешать восстановлению версии. */
 function node(scriptArgs) {

@@ -11,7 +11,7 @@
  * захардкоженных строк версии в index.html быть не должно.
  *
  * Использование:
- *   node tools/set-version.js            базовая релизная версия: 2.0.0
+ *   node tools/set-version.js            базовая релизная версия: 2.0.2
  *   node tools/set-version.js --build    та же релизная версия
  *   node tools/set-version.js --print    только показать, ничего не писать
  *
@@ -126,4 +126,6 @@ function run() {
   }
 }
 
-run();
+module.exports = { BASE };
+
+if (require.main === module) run();
